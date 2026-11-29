@@ -15,17 +15,17 @@ gh auth status >/dev/null 2>&1 || {
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 
 # Check if the milestone already exists
-existing_milestone=$(gh api "/repos/$repo/milestones?state=all&per_page=100" \ --jq ".[] | select(.title == \"$MILESTONE\") | .number")
+existing_milestone=$(gh api "repos/$repo/milestones?state=all&per_page=100" --jq ".[] | select(.title == \"$MILESTONE\") | .number")
 
 if [ -n "$existing_milestone" ]; then
   echo "Milestone '$MILESTONE' already exists with number: $existing_milestone"
 else
   # Create the milestone if it doesn't exist
-  gh api -X POST "/repos/$repo/milestones" -f title="$MILESTONE"  -f description="REST foundation: Project Service, SQL Server, nginx, Docker Compose and CI. Time-box: 20-30 h." -f state=open >/dev/null
+  gh api -X POST "repos/$repo/milestones" -f title="$MILESTONE"  -f description="REST foundation: Project Service, SQL Server, nginx, Docker Compose and CI. Time-box: 20-30 h." -f state=open >/dev/null
   echo "Milestone '$MILESTONE' created successfully."
 fi
 
-count=$(gh issue list repo "$repo" --milestone "$MILESTONE" --state all --json number | jq length)
+count=$(gh issue list --repo "$repo" --milestone "$MILESTONE" --state all --json number --jq 'length')
 
 if [ "$count" -eq 0 ]; then
   echo "No issues found for milestone '$MILESTONE'."
@@ -34,7 +34,7 @@ else
 fi
 
 new_issue() {
-    gh issue create --repo "$repo" --title "$1" --body-file - >/dev/null --milestone "$MILESTONE"
+    gh issue create --repo "$repo" --title "$1" --milestone "$MILESTONE" --body-file - >/dev/null
     echo "Issue '$1' created successfully."
 }
 
@@ -89,7 +89,7 @@ Show projects in the browser, served as proxied by nginx.
 ***Done when*** http://localhost:8080 shows the Angular app and the project list is fetched from the API.
 EOF
 
-new_issue “CI with GitHub Actions” <<‘EOF’
+new_issue "CI with GitHub Actions" <<'EOF'
 Build and test the Project Service on every push and pull request.
 
 Tasks
@@ -102,7 +102,7 @@ Tasks
 Done when a pull request shows a green check from the workflow.
 EOF
 
-new_issue “Teams and membership” <<‘EOF’
+new_issue "Teams and membership" <<'EOF'
 Model teams and who belongs to them.
 
 Tasks
@@ -114,7 +114,7 @@ Tasks
 Done when teams, members and team projects can be managed through the API.
 EOF
 
-new_issue “Validation and error responses” <<‘EOF’
+new_issue "Validation and error responses" <<'EOF'
 Reject bad input clearly and use the right status codes.
 
 Tasks
@@ -127,7 +127,7 @@ Tasks
 Done when an invalid create request shows field errors in the form and saves nothing.
 EOF
 
-new_issue “Offset pagination” <<‘EOF’
+new_issue "Offset pagination" <<'EOF'
 Return projects one page at a time.
 
 Tasks
@@ -140,7 +140,7 @@ Tasks
 Done when GET /api/projects?page=2&pageSize=10 returns the second page and oversized page sizes are capped.
 EOF
 
-new_issue “Unit and integration tests” <<‘EOF’
+new_issue "Unit and integration tests" <<'EOF'
 Write one test of each kind, as a pattern to copy in later phases.
 
 Tasks
@@ -153,7 +153,7 @@ Tasks
 Done when dotnet test passes locally and in CI.
 EOF
 
-new_issue “OpenAPI document and .http files” <<‘EOF’
+new_issue "OpenAPI document and .http files" <<'EOF'
 Make the API easy to explore and test by hand.
 
 Tasks
@@ -165,7 +165,7 @@ Tasks
 Done when every endpoint is documented and can be called from the .http file.
 EOF
 
-new_issue “Experiment and lab note” <<‘EOF’
+new_issue "Experiment and lab note" <<'EOF'
 Close Phase 1 with an experiment and a write-up.
 
 Tasks
@@ -178,4 +178,4 @@ Tasks
 Done when the lab note is merged.
 EOF
 
-echo “Done. See the milestone at https://github.com/$repo/milestones”
+echo "Done. See the milestone at https://github.com/$repo/milestones"
