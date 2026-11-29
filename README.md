@@ -1,0 +1,142 @@
+# Task Platform
+ 
+ A small task-management platform built as a learning playground for backend, distributed-systems and DevOps basics. Three services in three languages, each owning its own data, grow phase by phase from a simple REST API into a production-like system.
+ 
+ > **Learning project.** Each topic is built once, as a time-boxed lab, and written up in [`labs/`](labs/). The full roadmap is in the [learning plan](docs/backend_microservices_learning_plan_v2.pdf).
+ 
+ ## Architecture
+ 
+ ```mermaid
+ flowchart LR
+     user(["Team member"])
+     web["nginx<br/>Angular app and reverse proxy"]
+     projectSvc["Project Service<br/>ASP.NET Core · REST"]
+     taskSvc["Task Service · Phase 2<br/>Node.js · GraphQL"]
+     activitySvc["Activity Service · Phase 3<br/>Go · gRPC"]
+     sqlDb[("SQL Server")]
+     mongoDb[("MongoDB · Phase 2")]
+     cassandraDb[("Cassandra · Phase 3")]
+ 
+     user --> web
+     web -->|"/api · REST"| projectSvc
+     web -->|"/graphql · GraphQL"| taskSvc
+     taskSvc -->|"REST"| projectSvc
+     projectSvc -->|"gRPC"| activitySvc
+     taskSvc -->|"gRPC"| activitySvc
+     projectSvc --> sqlDb
+     taskSvc --> mongoDb
+     activitySvc --> cassandraDb
+ ```
+ 
+ | Part | Technology | Owns | Arrives in |
+ |---|---|---|---|
+ | Frontend | Angular and TypeScript, served by nginx | – | Phase 1 |
+ | Project Service | ASP.NET Core REST API, EF Core | SQL Server: projects, teams, membership | Phase 1 |
+ | Task Service | Node.js and TypeScript, GraphQL | MongoDB: tasks | Phase 2 |
+ | Activity Service | Go, gRPC | Cassandra: activity history | Phase 3 |
+ 
+ The code follows three rules:
+ 
+ - Each service owns its database. No service reads another service's data directly.
+ - The browser only talks to nginx, which serves the Angular app and forwards `/api/*` and `/graphql`. Everything else stays on the private Docker network.
+ - Contracts live with their protocol: the OpenAPI document comes from the Project Service, the GraphQL schema lives in the Task Service, and the gRPC contract is `contracts/proto/activity.proto`.
+ 
+ More detail is in [`docs/architecture.md`](docs/architecture.md) and the C4 and sequence diagrams in [`docs/learning_plan_diagrams.pdf`](docs/learning_plan_diagrams.pdf).
+ 
+ ## Getting started
+ 
+ ### Prerequisites
+ 
+ - Docker with Compose v2, with at least 4 GB of memory for Docker. SQL Server alone wants about 2 GB. Later phases add more containers, but Compose profiles let you start only what a lab needs.
+ - Only if you run a service outside Docker: the .NET SDK, Node.js and Go versions pinned in each service (`global.json`, `.nvmrc`, `go.mod`).
+ 
+ ### Run everything
+ 
+ ```bash
+ cd infrastructure
+ cp .env.example .env      # local settings and dev-only passwords
+ docker compose up -d --build
+ docker compose ps         # wait until every service reports healthy
+ ```
+ 
+ Then open http://localhost:8080.
+ 
+ Optional parts start with Compose profiles as later phases add them:
+ 
+ ```bash
+ docker compose --profile observability up -d   # Phase 4: Grafana, Prometheus, Loki, Tempo
+ ```
+ 
+ ### Everyday commands
+ 
+ Run these from `infrastructure/`:
+ 
+ ```bash
+ docker compose logs -f project-api   # follow one service's logs
+ docker compose restart project-api   # restart one service
+ docker compose down                  # stop everything, keep the data
+ docker compose down -v               # stop everything and delete the databases
+ ```
+ 
+ ## Developing a service
+ 
+ Run the service you're changing from your IDE with hot reload, and keep everything else in Compose. The dev override file (`docker-compose.override.yml`) publishes the database ports to `localhost` so a service running on your machine can reach them.
+ 
+ | Part | Run locally | Test |
+ |---|---|---|
+ | Frontend | `cd frontend/angular-app && npm install && npm start` | `npm test` |
+ | Project Service | `cd services/project-service && dotnet watch --project src` | `dotnet test` |
+ | Task Service (Phase 2) | `cd services/task-service && npm install && npm run dev` | `npm test` |
+ | Activity Service (Phase 3) | `cd services/activity-service && go run ./cmd/activity-service` | `go test ./...` |
+ 
+ - `npm start` serves Angular on http://localhost:4200 and proxies `/api` and `/graphql` to nginx on http://localhost:8080 (see `proxy.conf.json`).
+ - Integration tests use Testcontainers, so Docker must be running.
+ - Requests for manual testing live in `.http` files next to each service.
+ 
+ ## Repository layout
+ 
+ ```
+ task-platform/
+ ├── frontend/angular-app/              Angular app, nginx.conf, proxy.conf.json
+ ├── services/
+ │   ├── project-service/               src/  tests/  Dockerfile
+ │   ├── task-service/                  src/  tests/  Dockerfile
+ │   └── activity-service/              cmd/  internal/  migrations/  Dockerfile
+ ├── contracts/
+ │   ├── proto/activity.proto           gRPC service and HTTP annotations
+ │   ├── buf.yaml
+ │   └── buf.gen.yaml                   code generation for Go
+ ├── infrastructure/
+ │   ├── docker-compose.yml             all services, grouped with profiles
+ │   ├── docker-compose.override.yml    dev only: publishes database ports
+ │   ├── .env.example                   settings with safe local defaults
+ │   ├── k6/                            load-test scripts
+ │   └── k8s/                           Kubernetes manifests (Phase 9)
+ ├── labs/                              one note per lab, started from _template.md
+ ├── docs/
+ │   ├── architecture.md                current architecture and diagrams
+ │   ├── backend_microservices_learning_plan_v2.pdf
+ │   └── learning_plan_diagrams.pdf
+ ├── .github/workflows/                 one CI workflow per service
+ └── README.md
+ ```
+ 
+ ## Roadmap
+ 
+ - [ ] **Phase 1, REST foundation:** Project Service, SQL Server, nginx, Docker Compose, CI
+ - [ ] **Phase 2, GraphQL and MongoDB:** Task Service
+ - [ ] **Phase 3, gRPC, Go and Cassandra:** Activity Service
+ - [ ] **Phase 4, Observability:** OpenTelemetry, traces, dashboards
+ - [ ] **Phase 5, Scale and protect:** two replicas, rate limiting, Redis caching
+ - [ ] **Phase 6, Resilience and messaging:** retries, circuit breaker, RabbitMQ, Outbox
+ - [ ] **Phase 7, Security:** Keycloak, OIDC, JWT, roles
+ - [ ] **Phase 8, Contracts and delivery:** Pact, `buf breaking`, image scanning, GitHub Container Registry
+ - [ ] **Phase 9, Kubernetes basics (optional):** local cluster, probes, rolling updates
+ 
+ ## Labs
+ 
+ Each lab gets one note in `labs/`, named `NN-topic.md` (for example, `labs/01-rest-foundation.md`). Start from `labs/_template.md`, which has six sections: Problem, Built, Experiment, When to use, Trade-off and Decision. The notes double as architecture decision records.
+ 
+ ## Configuration
+ 
+ All settings come from environment variables. `infrastructure/.env.example` lists them with safe local defaults; copy it to `.env`, which git ignores. Proper secret management arrives in Phase 7.
