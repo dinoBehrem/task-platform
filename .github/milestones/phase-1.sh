@@ -89,3 +89,93 @@ Show projects in the browser, served as proxied by nginx.
 ***Done when*** http://localhost:8080 shows the Angular app and the project list is fetched from the API.
 EOF
 
+new_issue “CI with GitHub Actions” <<‘EOF’
+Build and test the Project Service on every push and pull request.
+
+Tasks
+
+ [ ] Workflow file .github/workflows/project-service.yml
+ [ ] Triggers: pushes to main and pull requests, filtered to services/project-service/**
+ [ ] Steps: check out, set up .NET, restore, build, test
+ [ ] Optional: protect main so merging needs a green check (free on public repositories)
+
+Done when a pull request shows a green check from the workflow.
+EOF
+
+new_issue “Teams and membership” <<‘EOF’
+Model teams and who belongs to them.
+
+Tasks
+
+ [ ] Team and Membership entities; each project belongs to a team
+ [ ] Migration for the new tables
+ [ ] Endpoints to create and list teams, add and remove members, and list a team’s projects
+
+Done when teams, members and team projects can be managed through the API.
+EOF
+
+new_issue “Validation and error responses” <<‘EOF’
+Reject bad input clearly and use the right status codes.
+
+Tasks
+
+ [ ] Validate input: required fields and maximum lengths
+ [ ] Return errors as Problem Details
+ [ ] Status codes: 201 with a Location header on create, 400 for invalid input, 404 for unknown IDs
+ [ ] Angular “create project” form that shows the field errors from the response
+
+Done when an invalid create request shows field errors in the form and saves nothing.
+EOF
+
+new_issue “Offset pagination” <<‘EOF’
+Return projects one page at a time.
+
+Tasks
+
+ [ ] page and pageSize query parameters, with a maximum page size
+ [ ] Response with the items and the total count
+ [ ] Stable ordering (sort by a unique key) so pages don’t overlap
+ [ ] Next and previous buttons in the Angular list
+
+Done when GET /api/projects?page=2&pageSize=10 returns the second page and oversized page sizes are capped.
+EOF
+
+new_issue “Unit and integration tests” <<‘EOF’
+Write one test of each kind, as a pattern to copy in later phases.
+
+Tasks
+
+ [ ] xUnit test project in services/project-service/tests
+ [ ] One unit test for validation
+ [ ] One integration test against a real SQL Server using Testcontainers
+ [ ] Both tests run in CI
+
+Done when dotnet test passes locally and in CI.
+EOF
+
+new_issue “OpenAPI document and .http files” <<‘EOF’
+Make the API easy to explore and test by hand.
+
+Tasks
+
+ [ ] Generate the OpenAPI document and serve it in Development
+ [ ] Optional: a UI to browse it, such as Swagger UI or Scalar
+ [ ] .http file covering every endpoint, including the error cases
+
+Done when every endpoint is documented and can be called from the .http file.
+EOF
+
+new_issue “Experiment and lab note” <<‘EOF’
+Close Phase 1 with an experiment and a write-up.
+
+Tasks
+
+ [ ] Stop the SQL Server container and watch the health check and the API’s error responses
+ [ ] Start it again and confirm the API recovers on its own
+ [ ] Write labs/01-rest-foundation.md from the template
+ [ ] Tick Phase 1 in the README roadmap and close the milestone
+
+Done when the lab note is merged.
+EOF
+
+echo “Done. See the milestone at https://github.com/$repo/milestones”
