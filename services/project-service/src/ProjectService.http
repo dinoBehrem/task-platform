@@ -1,0 +1,3 @@
+### Get projects
+GET http://localhost:5049/api/projects
+Accept: application/json
