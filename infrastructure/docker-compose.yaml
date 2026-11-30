@@ -1,4 +1,13 @@
 services:
+  frontend:
+    build:
+      context: ../frontend/angular-app
+      dockerfile: Dockerfile
+    container_name: task-platform-web
+    ports:
+      - "8080:80"
+    depends_on:
+      - project-service
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: sqlserver
@@ -20,8 +29,6 @@ services:
       context: ../services/project-service
       dockerfile: Dockerfile
     container_name: project-service
-    ports:
-      - "8080:8080"
     depends_on:
       sqlserver:
         condition: service_healthy
