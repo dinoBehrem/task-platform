@@ -7,6 +7,7 @@ public static class EndpointRouteBuilderExtensions
     public static IEndpointRouteBuilder MapEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapProjectEndpoints();
+        endpoints.MapHealthChecks("/health");
         return endpoints;
     }
 }

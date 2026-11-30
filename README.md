@@ -91,7 +91,7 @@
  
  - `npm start` serves Angular on http://localhost:4200 and proxies `/api` and `/graphql` to nginx on http://localhost:8080 (see `proxy.conf.json`).
  - Integration tests use Testcontainers, so Docker must be running.
- - The Project Service reads its SQL Server connection string from `ConnectionStrings__ProjectDatabase`. Apply its schema with `dotnet tool restore` followed by `dotnet ef database update --project src/ProjectService.Infrastructure --startup-project src/ProjectService.Api` from `services/project-service/`.
+ - The Project Service reads its SQL Server connection string from `ConnectionStrings__ProjectDatabase` and applies pending EF Core migrations on startup. To apply migrations manually, run `dotnet tool restore` followed by `dotnet ef database update --project src/ProjectService.Infrastructure --startup-project src/ProjectService.Api` from `services/project-service/`.
  - Requests for manual testing live in `.http` files next to each service.
  
  ## Repository layout
