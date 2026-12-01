@@ -13,12 +13,12 @@ public sealed class GetProjectsHandler(IProjectRepository projectRepository)
     {
         var projects = await projectRepository.GetAllAsync(cancellationToken);
         return projects
-            .Select(project => 
+            .Select(project =>
                 new ProjectDto
                 (
-                    project.Id, 
-                    project.Name, 
-                    project.Description, 
+                    project.Id,
+                    project.Name,
+                    project.Description,
                     project.TeamId
                 ))
             .ToArray();
