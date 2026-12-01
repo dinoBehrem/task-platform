@@ -1,0 +1,65 @@
+name: Project Service
+
+on:
+  push:
+    paths:
+      - "services/project-service/**"
+      - ".github/workflows/project-service.yml"
+  pull_request:
+    paths:
+      - "services/project-service/**"
+      - ".github/workflows/project-service.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-service-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: services/project-service
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+          cache: true
+          cache-dependency-path: services/project-service/**/packages.lock.json
+
+      - name: Restore
+        run: dotnet restore ProjectService.sln --locked-mode
+
+      - name: Build
+        run: dotnet build ProjectService.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test ProjectService.sln --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+      
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-service-test-results
+          path: services/project-service/**/TestResults/*.trx
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Check code formatting
+        run: dotnet format ProjectService.sln --verify-no-changes --no-restore
+
+      - name: Build Docker image
+        working-directory: ${{ github.workspace }}
+        run: docker build --tag project-service:${{ github.sha }} services/project-service
