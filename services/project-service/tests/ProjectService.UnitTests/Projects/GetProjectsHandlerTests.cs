@@ -12,20 +12,22 @@ public sealed class GetProjectsHandlerTests
     public async Task Handle_MapsRepositoryProjectsToDtos()
     {
         var id = Guid.NewGuid();
+        var teamId = Guid.NewGuid();
         var repository = new FakeProjectRepository(
         [
             new Project
             {
                 Id = id,
                 Name = "Task Platform",
-                Description = "A project description"
+                Description = "A project description",
+                TeamId = teamId
             }
         ]);
         var handler = new GetProjectsHandler(repository);
 
         var result = await handler.Handle(new GetProjectsQuery(), CancellationToken.None);
 
-        Assert.Equal([new ProjectDto(id, "Task Platform", "A project description")], result);
+        Assert.Equal([new ProjectDto(id, "Task Platform", "A project description", teamId)], result);
     }
 
     private sealed class FakeProjectRepository(IReadOnlyList<Project> projects) : IProjectRepository
