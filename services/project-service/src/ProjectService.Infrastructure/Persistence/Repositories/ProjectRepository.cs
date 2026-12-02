@@ -12,4 +12,14 @@ public sealed class ProjectRepository(ProjectDbContext dbContext) : IProjectRepo
             .AsNoTracking()
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Project>> GetByTeamIdAsync(
+        Guid teamId,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.Projects
+            .AsNoTracking()
+            .Where(project => project.TeamId == teamId)
+            .ToListAsync(cancellationToken);
+    }
 }

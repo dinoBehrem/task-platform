@@ -36,5 +36,13 @@ public sealed class GetProjectsHandlerTests
         {
             return Task.FromResult(projects);
         }
+
+        public Task<IReadOnlyList<Project>> GetByTeamIdAsync(
+            Guid teamId,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<Project>>(
+                projects.Where(project => project.TeamId == teamId).ToArray());
+        }
     }
 }

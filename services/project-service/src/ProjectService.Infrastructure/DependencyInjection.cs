@@ -20,6 +20,7 @@ public static class DependencyInjection
 
         services.AddDbContext<ProjectDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<ITeamRepository, TeamRepository>();
         return services;
     }
 }
