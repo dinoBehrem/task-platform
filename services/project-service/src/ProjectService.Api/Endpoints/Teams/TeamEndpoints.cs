@@ -1,6 +1,7 @@
 using ProjectService.Application.Projects.DTOs;
 using ProjectService.Application.Teams;
 using ProjectService.Application.Teams.DTOs;
+using FluentValidation;
 
 namespace ProjectService.Api.Endpoints.Teams;
 
@@ -11,14 +12,13 @@ public static class TeamEndpoints
         endpoints.MapPost("/api/teams", async (
             CreateTeamRequest request,
             TeamManagementHandler handler,
+            IValidator<CreateTeamRequest> validator,
             CancellationToken cancellationToken) =>
         {
-            if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > 200)
+            var validation = await validator.ValidateAsync(request, cancellationToken);
+            if (!validation.IsValid)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    [nameof(request.Name)] = ["Name is required and must be 200 characters or fewer."]
-                });
+                return ProblemDetailsResults.Validation(validation);
             }
 
             var team = await handler.CreateTeamAsync(request.Name.Trim(), cancellationToken);
@@ -67,6 +67,7 @@ public static class TeamEndpoints
             string teamId,
             AddTeamMemberRequest request,
             TeamManagementHandler handler,
+            IValidator<AddTeamMemberRequest> validator,
             CancellationToken cancellationToken) =>
         {
             if (!Guid.TryParse(teamId, out var parsedTeamId))
@@ -77,20 +78,10 @@ public static class TeamEndpoints
                 });
             }
 
-            if (request.UserId == Guid.Empty)
+            var validation = await validator.ValidateAsync(request, cancellationToken);
+            if (!validation.IsValid)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    [nameof(request.UserId)] = ["UserId must be a non-empty GUID."]
-                });
-            }
-
-            if (string.IsNullOrWhiteSpace(request.Role) || request.Role.Length > 50)
-            {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    [nameof(request.Role)] = ["Role is required and must be 50 characters or fewer."]
-                });
+                return ProblemDetailsResults.Validation(validation);
             }
 
             var result = await handler.AddMemberAsync(

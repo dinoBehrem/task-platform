@@ -1,6 +1,7 @@
 using ProjectService.Application.Common.Interfaces;
 using ProjectService.Application.Projects.DTOs;
 using ProjectService.Application.Teams.DTOs;
+using ProjectService.Domain.Projects;
 using ProjectService.Domain.Teams;
 
 namespace ProjectService.Application.Teams;
@@ -30,6 +31,29 @@ public sealed class TeamManagementHandler(
         };
         await teamRepository.AddAsync(team, cancellationToken);
         return new TeamDto(team.Id, team.Name);
+    }
+
+    public async Task<ProjectDto?> CreateProjectAsync(
+        Guid teamId,
+        string name,
+        string description,
+        CancellationToken cancellationToken)
+    {
+        var team = await teamRepository.GetByIdAsync(teamId, cancellationToken);
+        if (team is null)
+        {
+            return null;
+        }
+
+        var project = new Project
+        {
+            Id = Guid.NewGuid(),
+            Name = name,
+            Description = description,
+            TeamId = teamId
+        };
+        await projectRepository.AddAsync(project, cancellationToken);
+        return new ProjectDto(project.Id, project.Name, project.Description, project.TeamId);
     }
 
     public async Task<AddTeamMemberResult> AddMemberAsync(

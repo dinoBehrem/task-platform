@@ -1,3 +1,5 @@
+using FluentValidation.Results;
+
 namespace ProjectService.Api.Endpoints;
 
 public static class ProblemDetailsResults
@@ -13,4 +15,12 @@ public static class ProblemDetailsResults
             statusCode: StatusCodes.Status409Conflict,
             title: "Conflict",
             detail: detail);
+
+    public static IResult Validation(ValidationResult result) =>
+        Results.ValidationProblem(
+            result.Errors
+                .GroupBy(error => error.PropertyName)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Select(error => error.ErrorMessage).ToArray()));
 }

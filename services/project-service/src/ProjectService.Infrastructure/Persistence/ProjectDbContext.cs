@@ -19,7 +19,7 @@ public sealed class ProjectDbContext(DbContextOptions<ProjectDbContext> options)
             team.HasKey(entity => entity.Id);
             team.Property(entity => entity.Name)
                 .IsRequired()
-                .HasMaxLength(200);
+                .HasMaxLength(100);
             team.HasMany(entity => entity.Projects)
                 .WithOne(entity => entity.Team)
                 .HasForeignKey(project => project.TeamId)
@@ -35,7 +35,10 @@ public sealed class ProjectDbContext(DbContextOptions<ProjectDbContext> options)
             project.HasKey(entity => entity.Id);
             project.Property(entity => entity.Name)
                 .IsRequired()
-                .HasMaxLength(200);
+                .HasMaxLength(100);
+            project.Property(entity => entity.Description)
+                .IsRequired()
+                .HasMaxLength(1000);
             project.Property(entity => entity.TeamId)
                 .IsRequired();
         });

@@ -1,12 +1,14 @@
 using ProjectService.Api.Endpoints;
 using ProjectService.Api.Extensions;
 using ProjectService.Infrastructure;
+using FluentValidation;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 builder.Services.AddProjectService(builder.Configuration);
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>

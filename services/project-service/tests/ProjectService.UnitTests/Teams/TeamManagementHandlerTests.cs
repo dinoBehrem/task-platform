@@ -135,6 +135,11 @@ public sealed class TeamManagementHandlerTests
     {
         public IReadOnlyList<Project> Projects => projects;
 
+        public Task AddAsync(Project project, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
         public Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken)
         {
             return Task.FromResult(projects);

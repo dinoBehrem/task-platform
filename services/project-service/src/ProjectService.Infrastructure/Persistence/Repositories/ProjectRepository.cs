@@ -6,6 +6,12 @@ namespace ProjectService.Infrastructure.Persistence.Repositories;
 
 public sealed class ProjectRepository(ProjectDbContext dbContext) : IProjectRepository
 {
+    public async Task AddAsync(Project project, CancellationToken cancellationToken)
+    {
+        dbContext.Projects.Add(project);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken)
     {
         return await dbContext.Projects

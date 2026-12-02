@@ -32,6 +32,11 @@ public sealed class GetProjectsHandlerTests
 
     private sealed class FakeProjectRepository(IReadOnlyList<Project> projects) : IProjectRepository
     {
+        public Task AddAsync(Project project, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
         public Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken)
         {
             return Task.FromResult(projects);
