@@ -46,12 +46,14 @@ public static class TeamEndpoints
             CancellationToken cancellationToken) =>
         {
             var team = await handler.GetTeamAsync(teamId, cancellationToken);
-            return team is null ? Results.NotFound() : Results.Ok(team);
+            return team is null
+                ? ProblemDetailsResults.NotFound($"Team '{teamId}' was not found.")
+                : Results.Ok(team);
         })
             .WithName("GetTeam")
             .WithSummary("Get a team")
             .Produces<TeamDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         endpoints.MapPost("/api/teams/{teamId:guid}/members", async (
             Guid teamId,
@@ -83,8 +85,10 @@ public static class TeamEndpoints
 
             return result.Status switch
             {
-                AddTeamMemberStatus.TeamNotFound => Results.NotFound(),
-                AddTeamMemberStatus.AlreadyMember => Results.Conflict(),
+                AddTeamMemberStatus.TeamNotFound => ProblemDetailsResults.NotFound(
+                    $"Team '{teamId}' was not found."),
+                AddTeamMemberStatus.AlreadyMember => ProblemDetailsResults.Conflict(
+                    $"User '{request.UserId}' is already a member of team '{teamId}'."),
                 AddTeamMemberStatus.Added => Results.Created(
                     $"/api/teams/{teamId}/members/{request.UserId}",
                     result.Member ?? throw new InvalidOperationException(
@@ -96,8 +100,8 @@ public static class TeamEndpoints
             .WithSummary("Add a member to a team")
             .Produces<TeamMemberDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
-            .Produces(StatusCodes.Status404NotFound)
-            .Produces(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         endpoints.MapDelete("/api/teams/{teamId:guid}/members/{userId:guid}", async (
             Guid teamId,
@@ -106,12 +110,15 @@ public static class TeamEndpoints
             CancellationToken cancellationToken) =>
         {
             var removed = await handler.RemoveMemberAsync(teamId, userId, cancellationToken);
-            return removed ? Results.NoContent() : Results.NotFound();
+            return removed
+                ? Results.NoContent()
+                : ProblemDetailsResults.NotFound(
+                    $"Membership for user '{userId}' in team '{teamId}' was not found.");
         })
             .WithName("RemoveTeamMember")
             .WithSummary("Remove a member from a team")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         endpoints.MapGet("/api/teams/{teamId:guid}/projects", async (
             Guid teamId,
@@ -119,12 +126,14 @@ public static class TeamEndpoints
             CancellationToken cancellationToken) =>
         {
             var projects = await handler.GetTeamProjectsAsync(teamId, cancellationToken);
-            return projects is null ? Results.NotFound() : Results.Ok(projects);
+            return projects is null
+                ? ProblemDetailsResults.NotFound($"Team '{teamId}' was not found.")
+                : Results.Ok(projects);
         })
             .WithName("GetTeamProjects")
             .WithSummary("List a team's projects")
             .Produces<IReadOnlyList<ProjectDto>>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return endpoints;
     }
