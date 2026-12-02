@@ -7,9 +7,6 @@
 .vs/
 TestResults/
 
-# EF Core migrations
-services/project-service/src/ProjectService.Infrastructure/Persistence/Migrations/
-
 # Node.js
 node_modules/
 npm-debug.log*
