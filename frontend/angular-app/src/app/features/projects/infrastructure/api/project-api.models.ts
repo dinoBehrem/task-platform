@@ -3,3 +3,9 @@ export interface ProjectApiModel {
   name: string;
   description: string;
 }
+
+export interface CreateProjectApiModel {
+  name: string;
+  description: string;
+  teamId: string;
+}

@@ -42,6 +42,9 @@ jobs:
       - name: Restore
         run: dotnet restore ProjectService.sln --locked-mode
 
+      - name: Check code formatting
+        run: dotnet format ProjectService.sln --verify-no-changes --no-restore
+
       - name: Build
         run: dotnet build ProjectService.sln --configuration Release --no-restore
 
@@ -56,9 +59,6 @@ jobs:
           path: services/project-service/**/TestResults/*.trx
           if-no-files-found: ignore
           retention-days: 7
-
-      - name: Check code formatting
-        run: dotnet format ProjectService.sln --verify-no-changes --no-restore
 
       - name: Build Docker image
         working-directory: ${{ github.workspace }}

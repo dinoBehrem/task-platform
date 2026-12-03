@@ -1,6 +1,7 @@
 using ProjectService.Application.Projects.DTOs;
 using ProjectService.Application.Teams;
 using ProjectService.Application.Teams.DTOs;
+using FluentValidation;
 
 namespace ProjectService.Api.Endpoints.Teams;
 
@@ -11,14 +12,13 @@ public static class TeamEndpoints
         endpoints.MapPost("/api/teams", async (
             CreateTeamRequest request,
             TeamManagementHandler handler,
+            IValidator<CreateTeamRequest> validator,
             CancellationToken cancellationToken) =>
         {
-            if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > 200)
+            var validation = await validator.ValidateAsync(request, cancellationToken);
+            if (!validation.IsValid)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    [nameof(request.Name)] = ["Name is required and must be 200 characters or fewer."]
-                });
+                return ProblemDetailsResults.Validation(validation);
             }
 
             var team = await handler.CreateTeamAsync(request.Name.Trim(), cancellationToken);
@@ -40,53 +40,64 @@ public static class TeamEndpoints
             .WithSummary("List teams")
             .Produces<IReadOnlyList<TeamDto>>(StatusCodes.Status200OK);
 
-        endpoints.MapGet("/api/teams/{teamId:guid}", async (
-            Guid teamId,
+        endpoints.MapGet("/api/teams/{teamId}", async (
+            string teamId,
             TeamManagementHandler handler,
             CancellationToken cancellationToken) =>
         {
-            var team = await handler.GetTeamAsync(teamId, cancellationToken);
-            return team is null ? Results.NotFound() : Results.Ok(team);
+            if (!Guid.TryParse(teamId, out var parsedTeamId))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    [nameof(teamId)] = ["TeamId must be a valid GUID."]
+                });
+            }
+
+            var team = await handler.GetTeamAsync(parsedTeamId, cancellationToken);
+            return team is null
+                ? ProblemDetailsResults.NotFound($"Team '{parsedTeamId}' was not found.")
+                : Results.Ok(team);
         })
             .WithName("GetTeam")
             .WithSummary("Get a team")
             .Produces<TeamDto>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-        endpoints.MapPost("/api/teams/{teamId:guid}/members", async (
-            Guid teamId,
+        endpoints.MapPost("/api/teams/{teamId}/members", async (
+            string teamId,
             AddTeamMemberRequest request,
             TeamManagementHandler handler,
+            IValidator<AddTeamMemberRequest> validator,
             CancellationToken cancellationToken) =>
         {
-            if (request.UserId == Guid.Empty)
+            if (!Guid.TryParse(teamId, out var parsedTeamId))
             {
                 return Results.ValidationProblem(new Dictionary<string, string[]>
                 {
-                    [nameof(request.UserId)] = ["UserId must be a non-empty GUID."]
+                    [nameof(teamId)] = ["TeamId must be a valid GUID."]
                 });
             }
 
-            if (string.IsNullOrWhiteSpace(request.Role) || request.Role.Length > 50)
+            var validation = await validator.ValidateAsync(request, cancellationToken);
+            if (!validation.IsValid)
             {
-                return Results.ValidationProblem(new Dictionary<string, string[]>
-                {
-                    [nameof(request.Role)] = ["Role is required and must be 50 characters or fewer."]
-                });
+                return ProblemDetailsResults.Validation(validation);
             }
 
             var result = await handler.AddMemberAsync(
-                teamId,
+                parsedTeamId,
                 request.UserId,
                 request.Role.Trim(),
                 cancellationToken);
 
             return result.Status switch
             {
-                AddTeamMemberStatus.TeamNotFound => Results.NotFound(),
-                AddTeamMemberStatus.AlreadyMember => Results.Conflict(),
+                AddTeamMemberStatus.TeamNotFound => ProblemDetailsResults.NotFound(
+                    $"Team '{parsedTeamId}' was not found."),
+                AddTeamMemberStatus.AlreadyMember => ProblemDetailsResults.Conflict(
+                    $"User '{request.UserId}' is already a member of team '{parsedTeamId}'."),
                 AddTeamMemberStatus.Added => Results.Created(
-                    $"/api/teams/{teamId}/members/{request.UserId}",
+                    $"/api/teams/{parsedTeamId}/members/{request.UserId}",
                     result.Member ?? throw new InvalidOperationException(
                         "A successful member-add operation must return the created membership.")),
                 _ => throw new InvalidOperationException($"Unexpected member-add status: {result.Status}.")
@@ -96,35 +107,64 @@ public static class TeamEndpoints
             .WithSummary("Add a member to a team")
             .Produces<TeamMemberDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
-            .Produces(StatusCodes.Status404NotFound)
-            .Produces(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
-        endpoints.MapDelete("/api/teams/{teamId:guid}/members/{userId:guid}", async (
-            Guid teamId,
-            Guid userId,
+        endpoints.MapDelete("/api/teams/{teamId}/members/{userId}", async (
+            string teamId,
+            string userId,
             TeamManagementHandler handler,
             CancellationToken cancellationToken) =>
         {
-            var removed = await handler.RemoveMemberAsync(teamId, userId, cancellationToken);
-            return removed ? Results.NoContent() : Results.NotFound();
+            if (!Guid.TryParse(teamId, out var parsedTeamId))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    [nameof(teamId)] = ["TeamId must be a valid GUID."]
+                });
+            }
+
+            if (!Guid.TryParse(userId, out var parsedUserId))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    [nameof(userId)] = ["UserId must be a valid GUID."]
+                });
+            }
+
+            var removed = await handler.RemoveMemberAsync(parsedTeamId, parsedUserId, cancellationToken);
+            return removed
+                ? Results.NoContent()
+                : ProblemDetailsResults.NotFound(
+                    $"Membership for user '{parsedUserId}' in team '{parsedTeamId}' was not found.");
         })
             .WithName("RemoveTeamMember")
             .WithSummary("Remove a member from a team")
             .Produces(StatusCodes.Status204NoContent)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
-        endpoints.MapGet("/api/teams/{teamId:guid}/projects", async (
-            Guid teamId,
+        endpoints.MapGet("/api/teams/{teamId}/projects", async (
+            string teamId,
             TeamManagementHandler handler,
             CancellationToken cancellationToken) =>
         {
-            var projects = await handler.GetTeamProjectsAsync(teamId, cancellationToken);
-            return projects is null ? Results.NotFound() : Results.Ok(projects);
+            if (!Guid.TryParse(teamId, out var parsedTeamId))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    [nameof(teamId)] = ["TeamId must be a valid GUID."]
+                });
+            }
+
+            var projects = await handler.GetTeamProjectsAsync(parsedTeamId, cancellationToken);
+            return projects is null
+                ? ProblemDetailsResults.NotFound($"Team '{parsedTeamId}' was not found.")
+                : Results.Ok(projects);
         })
             .WithName("GetTeamProjects")
             .WithSummary("List a team's projects")
             .Produces<IReadOnlyList<ProjectDto>>(StatusCodes.Status200OK)
-            .Produces(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         return endpoints;
     }
