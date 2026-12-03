@@ -1,4 +1,5 @@
 using ProjectService.Application.Projects.DTOs;
+using ProjectService.Application.Common.Models;
 using ProjectService.Application.Projects.Queries.GetProjects;
 using ProjectService.Application.Teams;
 using ProjectService.Api.Endpoints;
@@ -40,14 +41,21 @@ public static class ProjectEndpoints
 
         endpoints.MapGet("/api/projects", async (
             GetProjectsHandler handler,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            int page = PaginationQuery.DefaultPage,
+            int pageSize = PaginationQuery.DefaultPageSize) =>
         {
-            var projects = await handler.Handle(new GetProjectsQuery(), cancellationToken);
+            var projects = await handler.Handle(
+                new GetProjectsQuery(new PaginationQuery(page, pageSize)),
+                cancellationToken);
             return Results.Ok(projects);
         })
             .WithName("GetProjects")
             .WithSummary("Get projects")
-            .Produces<IReadOnlyList<ProjectDto>>(StatusCodes.Status200OK);
+            .WithDescription(
+                $"Returns a page of projects. Page defaults to {PaginationQuery.DefaultPage}; " +
+                $"pageSize defaults to {PaginationQuery.DefaultPageSize} and is capped at {PaginationQuery.MaxPageSize}.")
+            .Produces<PaginatedList<ProjectDto>>(StatusCodes.Status200OK);
 
         return endpoints;
     }

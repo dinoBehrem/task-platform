@@ -1,5 +1,5 @@
 ### Get projects
-GET http://localhost:8080/api/projects
+GET http://localhost:8080/api/projects?page=1&pageSize=10
 Accept: application/json
 
 ### Create a project (uses the seeded Default Team)

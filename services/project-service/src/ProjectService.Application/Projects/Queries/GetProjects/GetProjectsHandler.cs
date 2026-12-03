@@ -1,18 +1,19 @@
 using ProjectService.Application.Common.Interfaces;
+using ProjectService.Application.Common.Models;
 using ProjectService.Application.Projects.DTOs;
 
 namespace ProjectService.Application.Projects.Queries.GetProjects;
 
 public sealed class GetProjectsHandler(IProjectRepository projectRepository)
 {
-    public async Task<IReadOnlyList<ProjectDto>> Handle
+    public async Task<PaginatedList<ProjectDto>> Handle
     (
         GetProjectsQuery query,
         CancellationToken cancellationToken
     )
     {
-        var projects = await projectRepository.GetAllAsync(cancellationToken);
-        return projects
+        var page = await projectRepository.GetProjectsAsync(query.Pagination, cancellationToken);
+        var projects = page.Items
             .Select(project =>
                 new ProjectDto
                 (
@@ -22,5 +23,11 @@ public sealed class GetProjectsHandler(IProjectRepository projectRepository)
                     project.TeamId
                 ))
             .ToArray();
+
+        return new PaginatedList<ProjectDto>(
+            projects,
+            page.Page,
+            page.PageSize,
+            page.TotalCount);
     }
 }

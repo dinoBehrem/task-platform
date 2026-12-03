@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectService.Application.Common.Interfaces;
+using ProjectService.Application.Common.Models;
 using ProjectService.Domain.Projects;
+using ProjectService.Infrastructure.Persistence.Extensions;
 
 namespace ProjectService.Infrastructure.Persistence.Repositories;
 
@@ -17,6 +19,16 @@ public sealed class ProjectRepository(ProjectDbContext dbContext) : IProjectRepo
         return await dbContext.Projects
             .AsNoTracking()
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<PaginatedList<Project>> GetProjectsAsync(
+        PaginationQuery pagination,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.Projects
+            .AsNoTracking()
+            .OrderBy(project => project.Id)
+            .ToPaginatedListAsync(pagination, cancellationToken);
     }
 
     public async Task<IReadOnlyList<Project>> GetByTeamIdAsync(
