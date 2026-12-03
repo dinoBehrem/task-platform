@@ -1,6 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { PagedResult } from '../../../../core/models/paged-result';
+import { PaginationParams } from '../../../../core/models/pagination-params';
 import { API_CONFIG, ApiConfig } from '../../../../core/http/api-config';
 import { CreateProjectApiModel, ProjectApiModel } from './project-api.models';
 
@@ -11,8 +13,15 @@ export class ProjectsApiService {
     @Inject(API_CONFIG) private readonly apiConfig: ApiConfig
   ) {}
 
-  getProjects(): Observable<ProjectApiModel[]> {
-    return this.http.get<ProjectApiModel[]>(`${this.apiConfig.baseUrl}/projects`);
+  getProjects(params: PaginationParams): Observable<PagedResult<ProjectApiModel>> {
+    const httpParams = new HttpParams()
+      .set('page', params.page ?? 1)
+      .set('pageSize', params.pageSize ?? 10);
+
+    return this.http.get<PagedResult<ProjectApiModel>>(
+      `${this.apiConfig.baseUrl}/projects`,
+      { params: httpParams }
+    );
   }
 
   createProject(request: CreateProjectApiModel): Observable<ProjectApiModel> {

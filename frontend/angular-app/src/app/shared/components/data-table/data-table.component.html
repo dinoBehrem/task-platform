@@ -1,0 +1,57 @@
+<div class="data-table">
+  @if (loading) {
+    <p class="data-table__status" role="status">Loading...</p>
+  } @else {
+    <div class="data-table__scroll">
+      <table>
+        <thead>
+          <tr>
+            @for (column of columns; track column.key) {
+              <th
+                scope="col"
+                [class]="column.className ?? null"
+                [attr.aria-sort]="getSortLabel(column)"
+              >
+                @if (column.sortable) {
+                  <button
+                    type="button"
+                    class="data-table__sort"
+                    (click)="sortBy(column)"
+                  >
+                    {{ getColumnLabel(column) }}
+                  </button>
+                } @else {
+                  {{ getColumnLabel(column) }}
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (rows.length === 0) {
+            <tr>
+              <td [attr.colspan]="columns.length || 1" class="data-table__empty">
+                {{ emptyMessage }}
+              </td>
+            </tr>
+          } @else {
+            @for (row of rows; track getTrackKey(row, $index)) {
+              <tr
+                [class.data-table__row--clickable]="rowClick.observed"
+                (click)="onRowClick(row)"
+                (keydown.enter)="onRowClick(row)"
+                [attr.tabindex]="rowClick.observed ? 0 : null"
+              >
+                @for (column of columns; track column.key) {
+                  <td [class]="column.className ?? null">
+                    {{ getCellValue(row, column.key) }}
+                  </td>
+                }
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

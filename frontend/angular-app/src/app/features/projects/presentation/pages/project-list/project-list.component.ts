@@ -1,6 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiErrorHandler } from '../../../../../core/http/api-error-handler';
+import { DataTableColumn, DataTableComponent } from '../../../../../shared/components/data-table/data-table.component';
+import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { Project } from '../../../domain/models/project.model';
 import { Team } from '../../../domain/models/team.model';
 import { GetProjectsHandler } from '../../../application/queries/get-projects/get-projects.handler';
@@ -10,16 +12,32 @@ import { GetTeamsHandler } from '../../../application/queries/get-teams/get-team
 import { GetTeamsQuery } from '../../../application/queries/get-teams/get-teams.query';
 
 type ProjectFormField = 'name' | 'description' | 'teamId';
+type ProjectTableRow = Project & { teamName: string };
 
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [DataTableComponent, PaginationComponent, ReactiveFormsModule],
   templateUrl: './project-list.component.html',
   styleUrl: './project-list.component.css'
 })
 export class ProjectListComponent implements OnInit {
   readonly projects = signal<Project[]>([]);
+  readonly tableRows = computed(() => {
+    const teamNames = new Map(this.teams().map(team => [team.id, team.name]));
+    return this.projects().map(project => ({
+      ...project,
+      teamName: teamNames.get(project.teamId) ?? 'Unknown team'
+    }));
+  });
+  readonly page = signal(1);
+  readonly pageSize = signal(10);
+  readonly totalCount = signal(0);
+  readonly projectColumns: DataTableColumn<ProjectTableRow>[] = [
+    { key: 'name', label: 'Name' },
+    { key: 'description', label: 'Description' },
+    { key: 'teamName', label: 'Team' }
+  ];
   readonly teams = signal<Team[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -56,18 +74,40 @@ export class ProjectListComponent implements OnInit {
       }
     });
 
-    this.getProjectsHandler.handle(new GetProjectsQuery()).subscribe({
-      next: projects => {
-        this.projects.set(projects);
-        this.loading.set(false);
-      },
-      error: error => {
-        this.error.set(
-          this.apiErrorHandler.getMessage(error, 'Could not load projects.')
-        );
-        this.loading.set(false);
-      }
-    });
+    this.loadProjects();
+  }
+
+  loadProjects(page = this.page(), pageSize = this.pageSize()): void {
+    this.page.set(page);
+    this.pageSize.set(pageSize);
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.getProjectsHandler
+      .handle(new GetProjectsQuery({ page, pageSize }))
+      .subscribe({
+        next: result => {
+          this.projects.set(result.items);
+          this.page.set(result.page);
+          this.pageSize.set(result.pageSize);
+          this.totalCount.set(result.totalCount);
+          this.loading.set(false);
+        },
+        error: error => {
+          this.error.set(
+            this.apiErrorHandler.getMessage(error, 'Could not load projects.')
+          );
+          this.loading.set(false);
+        }
+      });
+  }
+
+  changePage(page: number): void {
+    this.loadProjects(page);
+  }
+
+  changePageSize(pageSize: number): void {
+    this.loadProjects(1, pageSize);
   }
 
   createProject(): void {
@@ -80,10 +120,10 @@ export class ProjectListComponent implements OnInit {
 
     this.submitting.set(true);
     this.createProjectHandler.handle(this.projectForm.getRawValue()).subscribe({
-      next: project => {
-        this.projects.update(projects => [...projects, project]);
+      next: () => {
         this.projectForm.reset();
         this.submitting.set(false);
+        this.loadProjects();
       },
       error: error => {
         const validationErrors = this.apiErrorHandler.getValidationErrors(error);
