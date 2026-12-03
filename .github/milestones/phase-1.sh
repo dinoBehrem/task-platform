@@ -178,4 +178,26 @@ Tasks
 Done when the lab note is merged.
 EOF
 
+new_issue "Continuous Delivery (CD) for Project Service" <<'EOF'
+Implement Continuous Delivery (CD) for Project Service using GitHub Actions and a Docker container registry.
+
+Tasks
+ [ ] Configure access to the selected Docker registry
+ [ ] Configure GitHub Actions secrets for registry authentication
+ [ ] Create a separate GitHub Actions workflow for publishing Docker images (`project-service-cd.yml`)
+ [ ] Configure required GitHub Actions permissions
+ [ ] Build the Project Service Docker image after changes are merged into `main`
+ [ ] Authenticate with the Docker registry
+ [ ] Publish the Docker image to the registry
+ [ ] Add image tags:
+   [ ] Commit SHA (`sha-<short-sha>`)
+   [ ] `latest` for the latest successful build from `main`
+ [ ] Ensure images are not published for pull requests
+ [ ] Add Docker image metadata and labels
+ [ ] Document how to pull and run the published image in `README.md`
+
+***Done when***
+Merging changes into `main` automatically builds and publishes the Project Service Docker image to the configured registry. The image can be pulled and run using Docker, and each published image can be traced back to its source commit.
+EOF
+
 echo "Done. See the milestone at https://github.com/$repo/milestones"
