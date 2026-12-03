@@ -2,6 +2,26 @@
 GET http://localhost:8080/api/projects
 Accept: application/json
 
+### Create a project (uses the seeded Default Team)
+POST http://localhost:8080/api/projects
+Content-Type: application/json
+
+{
+  "name": "Project API example",
+  "description": "Created from ProjectService.http",
+  "teamId": "00000000-0000-0000-0000-000000000001"
+}
+
+### Create a project with a validation error
+POST http://localhost:8080/api/projects
+Content-Type: application/json
+
+{
+  "name": "",
+  "description": "This request should return a validation problem.",
+  "teamId": "00000000-0000-0000-0000-000000000001"
+}
+
 ### Create a team
 POST http://localhost:8080/api/teams
 Content-Type: application/json

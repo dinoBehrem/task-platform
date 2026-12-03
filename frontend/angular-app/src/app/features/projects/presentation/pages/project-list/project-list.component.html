@@ -1,6 +1,98 @@
 <section>
   <h1>Projects</h1>
 
+  <form [formGroup]="projectForm" (ngSubmit)="createProject()" novalidate>
+    <h2>Create project</h2>
+
+    <div class="form-field">
+      <label for="project-name">Name</label>
+      <input
+        id="project-name"
+        formControlName="name"
+        maxlength="100"
+        [attr.aria-invalid]="!!fieldErrors().name?.length || (projectForm.controls.name.invalid && projectForm.controls.name.touched)"
+        aria-describedby="project-name-error"
+        (input)="clearFieldErrors('name')"
+      />
+      <div id="project-name-error" class="field-error" aria-live="polite">
+        @if (fieldErrors().name?.length) {
+          @for (message of fieldErrors().name; track message) {
+            <p>{{ message }}</p>
+          }
+        } @else if (projectForm.controls.name.hasError('required') && projectForm.controls.name.touched) {
+          <p>Name is required.</p>
+        } @else if (projectForm.controls.name.hasError('maxlength') && projectForm.controls.name.touched) {
+          <p>Name must be 100 characters or fewer.</p>
+        }
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="project-description">Description</label>
+      <textarea
+        id="project-description"
+        formControlName="description"
+        maxlength="1000"
+        [attr.aria-invalid]="!!fieldErrors().description?.length || (projectForm.controls.description.invalid && projectForm.controls.description.touched)"
+        aria-describedby="project-description-error"
+        (input)="clearFieldErrors('description')"
+      ></textarea>
+      <div id="project-description-error" class="field-error" aria-live="polite">
+        @if (fieldErrors().description?.length) {
+          @for (message of fieldErrors().description; track message) {
+            <p>{{ message }}</p>
+          }
+        } @else if (projectForm.controls.description.hasError('maxlength') && projectForm.controls.description.touched) {
+          <p>Description must be 1000 characters or fewer.</p>
+        }
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="project-team-id">Team</label>
+      <select
+        id="project-team-id"
+        formControlName="teamId"
+        [attr.aria-invalid]="!!fieldErrors().teamId?.length || (projectForm.controls.teamId.invalid && projectForm.controls.teamId.touched)"
+        aria-describedby="project-team-id-error"
+        (change)="clearFieldErrors('teamId')"
+      >
+        <option value="" disabled>
+          @if (teamsLoading()) {
+            Loading teams...
+          } @else {
+            Select a team
+          }
+        </option>
+        @for (team of teams(); track team.id) {
+          <option [value]="team.id">{{ team.name }}</option>
+        }
+      </select>
+      <div id="project-team-id-error" class="field-error" aria-live="polite">
+        @if (fieldErrors().teamId?.length) {
+          @for (message of fieldErrors().teamId; track message) {
+            <p>{{ message }}</p>
+          }
+        } @else if (projectForm.controls.teamId.hasError('required') && projectForm.controls.teamId.touched) {
+          <p>Team ID is required.</p>
+        }
+      </div>
+      @if (teamsError()) {
+        <p class="form-error" role="alert">{{ teamsError() }}</p>
+      } @else if (!teamsLoading() && teams().length === 0) {
+        <p class="form-error" role="status">No teams are available. Create a team first.</p>
+      }
+    </div>
+
+    @if (formError()) {
+      <p class="form-error" role="alert">{{ formError() }}</p>
+    }
+
+    <button type="submit" [disabled]="submitting() || teamsLoading() || teams().length === 0">
+      {{ submitting() ? 'Creating...' : 'Create project' }}
+    </button>
+  </form>
+
   @if (loading()) {
     <p>Loading projects...</p>
   } @else if (error()) {
