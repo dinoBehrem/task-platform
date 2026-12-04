@@ -5,7 +5,7 @@ using ProjectService.Infrastructure.Persistence.Repositories;
 using Testcontainers.MsSql;
 using Xunit;
 
-namespace ProjectService.UnitTests.Infrastructure;
+namespace ProjectService.IntegrationTests.Infrastructure;
 
 public sealed class TeamRepositorySqlServerTests : IAsyncLifetime
 {
