@@ -18,7 +18,7 @@ export class ProjectsApiService {
       .set('page', params.page ?? 1)
       .set('pageSize', params.pageSize ?? 10)
       .set('sortBy', params.sortBy ?? 'id')
-      .set('sortDirection', params.sortDirection ?? 'asc');
+      .set('sortDirection', params.sortDirection === 'desc' ? 'Desc' : 'Asc');
 
     return this.http.get<PagedResult<ProjectApiModel>>(
       `${this.apiConfig.baseUrl}/projects`,

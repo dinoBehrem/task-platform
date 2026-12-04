@@ -75,7 +75,7 @@ public static class ProjectEndpoints
             .WithDescription(
                 $"Returns a page of projects. Page defaults to {PaginationQuery.DefaultPage}; " +
                 $"pageSize defaults to {PaginationQuery.DefaultPageSize} and is capped at {PaginationQuery.MaxPageSize}. " +
-                "sortBy accepts id, name, description, or teamName; sortDirection accepts asc or desc.")
+                "sortBy accepts id, name, description, or teamName; sortDirection accepts Asc or Desc.")
             .ProducesValidationProblem()
             .Produces<PaginatedList<ProjectDto>>(StatusCodes.Status200OK);
 
