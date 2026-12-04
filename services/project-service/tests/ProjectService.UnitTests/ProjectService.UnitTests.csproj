@@ -12,6 +12,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <ProjectReference Include="..\..\src\ProjectService.Api\ProjectService.Api.csproj" />
     <ProjectReference Include="..\..\src\ProjectService.Application\ProjectService.Application.csproj" />
     <ProjectReference Include="..\..\src\ProjectService.Domain\ProjectService.Domain.csproj" />
   </ItemGroup>
