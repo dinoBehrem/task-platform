@@ -27,8 +27,8 @@ public sealed class TeamRepositorySqlServerTests : IAsyncLifetime
         await dbContext.Database.MigrateAsync();
     }
 
-   public async Task DisposeAsync()
-   {
+    public async Task DisposeAsync()
+    {
         try
         {
             if (dbContext is not null)
