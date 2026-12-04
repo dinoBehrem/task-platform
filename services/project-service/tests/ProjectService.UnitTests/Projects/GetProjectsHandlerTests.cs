@@ -63,6 +63,60 @@ public sealed class GetProjectsHandlerTests
         Assert.Equal(0, pagination.Skip);
     }
 
+    [Fact]
+    public async Task Handle_ForwardsPaginationAndSortToRepository()
+    {
+        var repository = new CapturingProjectRepository();
+        var handler = new GetProjectsHandler(repository);
+        var pagination = new PaginationQuery(page: 3, pageSize: 25);
+        var sort = new ProjectSort(ProjectSortColumn.Name, ProjectSortDirection.Desc);
+
+        await handler.Handle(
+            new GetProjectsQuery(pagination, sort),
+            CancellationToken.None);
+
+        Assert.Same(pagination, repository.Pagination);
+        Assert.Same(sort, repository.Sort);
+    }
+
+    private sealed class CapturingProjectRepository : IProjectRepository
+    {
+        public PaginationQuery? Pagination { get; private set; }
+
+        public ProjectSort? Sort { get; private set; }
+
+        public Task AddAsync(Project project, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<Project>>([]);
+        }
+
+        public Task<PaginatedList<Project>> GetProjectsAsync(
+            PaginationQuery pagination,
+            ProjectSort sort,
+            CancellationToken cancellationToken)
+        {
+            Pagination = pagination;
+            Sort = sort;
+            return Task.FromResult(new PaginatedList<Project>(
+                [],
+                pagination.Page,
+                pagination.PageSize,
+                0));
+        }
+
+        public Task<IReadOnlyList<Project>> GetByTeamIdAsync(
+            Guid teamId,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult<IReadOnlyList<Project>>([]);
+        }
+    }
+
     private sealed class FakeProjectRepository(IReadOnlyList<Project> projects) : IProjectRepository
     {
         public Task AddAsync(Project project, CancellationToken cancellationToken)

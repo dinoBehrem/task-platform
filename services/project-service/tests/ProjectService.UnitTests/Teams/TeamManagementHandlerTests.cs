@@ -3,6 +3,7 @@ using ProjectService.Application.Common.Models;
 using ProjectService.Application.Projects.DTOs;
 using ProjectService.Application.Projects.Queries.GetProjects;
 using ProjectService.Application.Teams;
+using ProjectService.Application.Teams.DTOs;
 using ProjectService.Domain.Projects;
 using ProjectService.Domain.Teams;
 using Xunit;
@@ -11,6 +12,84 @@ namespace ProjectService.UnitTests.Teams;
 
 public sealed class TeamManagementHandlerTests
 {
+    [Fact]
+    public async Task GetTeamsAndGetTeam_MapRepositoriesToDtos()
+    {
+        var teamId = Guid.NewGuid();
+        var teamRepository = new FakeTeamRepository(
+            [new Team { Id = teamId, Name = "Platform" }]);
+        var handler = new TeamManagementHandler(
+            teamRepository,
+            new FakeProjectRepository([]));
+
+        var teams = await handler.GetTeamsAsync(CancellationToken.None);
+        var team = await handler.GetTeamAsync(teamId, CancellationToken.None);
+        var unknownTeam = await handler.GetTeamAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal([new TeamDto(teamId, "Platform")], teams);
+        Assert.Equal(new TeamDto(teamId, "Platform"), team);
+        Assert.Null(unknownTeam);
+    }
+
+    [Fact]
+    public async Task CreateTeam_PersistsAndReturnsCreatedTeam()
+    {
+        var teamRepository = new FakeTeamRepository([]);
+        var handler = new TeamManagementHandler(
+            teamRepository,
+            new FakeProjectRepository([]));
+
+        var result = await handler.CreateTeamAsync("Platform", CancellationToken.None);
+
+        Assert.Equal("Platform", result.Name);
+        Assert.NotEqual(Guid.Empty, result.Id);
+        Assert.Contains(teamRepository.Teams, team =>
+            team.Id == result.Id && team.Name == "Platform");
+    }
+
+    [Fact]
+    public async Task CreateProject_ReturnsNullForUnknownTeamAndCreatesProjectForKnownTeam()
+    {
+        var teamId = Guid.NewGuid();
+        var teamRepository = new FakeTeamRepository(
+            [new Team { Id = teamId, Name = "Platform" }]);
+        var projectRepository = new FakeProjectRepository([]);
+        var handler = new TeamManagementHandler(teamRepository, projectRepository);
+
+        var unknownProject = await handler.CreateProjectAsync(
+            Guid.NewGuid(),
+            "Unknown",
+            "Should not be created",
+            CancellationToken.None);
+        var createdProject = await handler.CreateProjectAsync(
+            teamId,
+            "Task Platform",
+            "Project description",
+            CancellationToken.None);
+
+        Assert.Null(unknownProject);
+        Assert.NotNull(createdProject);
+        Assert.Equal("Task Platform", createdProject.Name);
+        Assert.Equal("Project description", createdProject.Description);
+        Assert.Equal(teamId, createdProject.TeamId);
+        Assert.Contains(projectRepository.Projects, project =>
+            project.Id == createdProject.Id &&
+            project.TeamId == teamId &&
+            project.Name == "Task Platform");
+    }
+
+    [Fact]
+    public async Task GetTeamProjects_ReturnsNullForUnknownTeam()
+    {
+        var handler = CreateHandler([], []);
+
+        var result = await handler.GetTeamProjectsAsync(
+            Guid.NewGuid(),
+            CancellationToken.None);
+
+        Assert.Null(result);
+    }
+
     [Fact]
     public async Task AddMember_ReturnsNotFoundForUnknownTeam()
     {
@@ -84,20 +163,24 @@ public sealed class TeamManagementHandlerTests
         IReadOnlyList<Team> teams,
         IReadOnlyList<Membership>? initialMemberships = null) : ITeamRepository
     {
+        private readonly List<Team> storedTeams = teams.ToList();
         private readonly List<Membership> memberships = initialMemberships?.ToList() ?? [];
+
+        public IReadOnlyList<Team> Teams => storedTeams;
 
         public Task<IReadOnlyList<Team>> GetAllAsync(CancellationToken cancellationToken)
         {
-            return Task.FromResult(teams);
+            return Task.FromResult<IReadOnlyList<Team>>(storedTeams);
         }
 
         public Task<Team?> GetByIdAsync(Guid teamId, CancellationToken cancellationToken)
         {
-            return Task.FromResult(teams.FirstOrDefault(team => team.Id == teamId));
+            return Task.FromResult(storedTeams.FirstOrDefault(team => team.Id == teamId));
         }
 
         public Task AddAsync(Team team, CancellationToken cancellationToken)
         {
+            storedTeams.Add(team);
             return Task.CompletedTask;
         }
 
@@ -135,16 +218,19 @@ public sealed class TeamManagementHandlerTests
 
     private sealed class FakeProjectRepository(IReadOnlyList<Project> projects) : IProjectRepository
     {
-        public IReadOnlyList<Project> Projects => projects;
+        private readonly List<Project> storedProjects = projects.ToList();
+
+        public IReadOnlyList<Project> Projects => storedProjects;
 
         public Task AddAsync(Project project, CancellationToken cancellationToken)
         {
+            storedProjects.Add(project);
             return Task.CompletedTask;
         }
 
         public Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken)
         {
-            return Task.FromResult(projects);
+            return Task.FromResult<IReadOnlyList<Project>>(storedProjects);
         }
 
         public Task<PaginatedList<Project>> GetProjectsAsync(
@@ -153,10 +239,10 @@ public sealed class TeamManagementHandlerTests
             CancellationToken cancellationToken)
         {
             return Task.FromResult(new PaginatedList<Project>(
-                projects.Skip(pagination.Skip).Take(pagination.PageSize).ToArray(),
+                storedProjects.Skip(pagination.Skip).Take(pagination.PageSize).ToArray(),
                 pagination.Page,
                 pagination.PageSize,
-                projects.Count));
+                storedProjects.Count));
         }
 
         public Task<IReadOnlyList<Project>> GetByTeamIdAsync(
@@ -164,7 +250,7 @@ public sealed class TeamManagementHandlerTests
             CancellationToken cancellationToken)
         {
             return Task.FromResult<IReadOnlyList<Project>>(
-                projects.Where(project => project.TeamId == teamId).ToArray());
+                storedProjects.Where(project => project.TeamId == teamId).ToArray());
         }
     }
 }
