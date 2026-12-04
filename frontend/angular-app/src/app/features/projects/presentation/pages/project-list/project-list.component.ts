@@ -1,7 +1,11 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiErrorHandler } from '../../../../../core/http/api-error-handler';
-import { DataTableColumn, DataTableComponent } from '../../../../../shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+  DataTableSort
+} from '../../../../../shared/components/data-table/data-table.component';
 import { PaginationComponent } from '../../../../../shared/components/pagination/pagination.component';
 import { Project } from '../../../domain/models/project.model';
 import { Team } from '../../../domain/models/team.model';
@@ -32,11 +36,12 @@ export class ProjectListComponent implements OnInit {
   });
   readonly page = signal(1);
   readonly pageSize = signal(10);
+  readonly sort = signal<DataTableSort>({ key: 'id', direction: 'asc' });
   readonly totalCount = signal(0);
   readonly projectColumns: DataTableColumn<ProjectTableRow>[] = [
-    { key: 'name', label: 'Name' },
-    { key: 'description', label: 'Description' },
-    { key: 'teamName', label: 'Team' }
+    { key: 'name', label: 'Name', sortable: true },
+    { key: 'description', label: 'Description', sortable: true },
+    { key: 'teamName', label: 'Team', sortable: true }
   ];
   readonly teams = signal<Team[]>([]);
   readonly loading = signal(true);
@@ -84,7 +89,12 @@ export class ProjectListComponent implements OnInit {
     this.error.set(null);
 
     this.getProjectsHandler
-      .handle(new GetProjectsQuery({ page, pageSize }))
+      .handle(new GetProjectsQuery({
+        page,
+        pageSize,
+        sortBy: this.sort().key,
+        sortDirection: this.sort().direction
+      }))
       .subscribe({
         next: result => {
           this.projects.set(result.items);
@@ -108,6 +118,11 @@ export class ProjectListComponent implements OnInit {
 
   changePageSize(pageSize: number): void {
     this.loadProjects(1, pageSize);
+  }
+
+  changeSort(sort: DataTableSort): void {
+    this.sort.set(sort);
+    this.loadProjects(1);
   }
 
   createProject(): void {

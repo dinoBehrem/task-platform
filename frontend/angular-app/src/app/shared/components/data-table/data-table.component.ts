@@ -29,7 +29,7 @@ export class DataTableComponent<T = Record<string, unknown>> {
   @Output() readonly rowClick = new EventEmitter<T>();
   @Output() readonly sortChange = new EventEmitter<DataTableSort>();
 
-  activeSort: DataTableSort | null = null;
+  @Input() activeSort: DataTableSort | null = null;
 
   @Input()
   set data(value: T[]) {

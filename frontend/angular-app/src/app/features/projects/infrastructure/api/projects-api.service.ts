@@ -16,7 +16,9 @@ export class ProjectsApiService {
   getProjects(params: PaginationParams): Observable<PagedResult<ProjectApiModel>> {
     const httpParams = new HttpParams()
       .set('page', params.page ?? 1)
-      .set('pageSize', params.pageSize ?? 10);
+      .set('pageSize', params.pageSize ?? 10)
+      .set('sortBy', params.sortBy ?? 'id')
+      .set('sortDirection', params.sortDirection ?? 'asc');
 
     return this.http.get<PagedResult<ProjectApiModel>>(
       `${this.apiConfig.baseUrl}/projects`,

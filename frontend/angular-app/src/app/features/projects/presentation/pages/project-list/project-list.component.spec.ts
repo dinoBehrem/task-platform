@@ -103,8 +103,33 @@ describe('ProjectListComponent', () => {
     fixture.detectChanges();
 
     expect(getProjectsHandler.handle).toHaveBeenCalledWith(
-      new GetProjectsQuery({ page: 2, pageSize: 10 })
+      new GetProjectsQuery({ page: 2, pageSize: 10, sortBy: 'id', sortDirection: 'asc' })
     );
     expect(fixture.nativeElement.textContent).toContain('Eleventh');
+  });
+
+  it('resets to the first page when the sort changes', () => {
+    const getProjectsHandler = {
+      handle: jasmine.createSpy().and.returnValue(of(pagedProjects()))
+    };
+
+    TestBed.configureTestingModule({
+      imports: [ProjectListComponent],
+      providers: [
+        { provide: CreateProjectHandler, useValue: { handle: () => of({}) } },
+        { provide: GetTeamsHandler, useValue: { handle: () => of([]) } },
+        { provide: GetProjectsHandler, useValue: getProjectsHandler },
+        ApiErrorHandler
+      ]
+    });
+
+    const fixture = TestBed.createComponent(ProjectListComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.changePage(3);
+    fixture.componentInstance.changeSort({ key: 'name', direction: 'desc' });
+
+    expect(getProjectsHandler.handle).toHaveBeenCalledWith(
+      new GetProjectsQuery({ page: 1, pageSize: 10, sortBy: 'name', sortDirection: 'desc' })
+    );
   });
 });

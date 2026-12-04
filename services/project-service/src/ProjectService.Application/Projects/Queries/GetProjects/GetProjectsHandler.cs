@@ -12,7 +12,10 @@ public sealed class GetProjectsHandler(IProjectRepository projectRepository)
         CancellationToken cancellationToken
     )
     {
-        var page = await projectRepository.GetProjectsAsync(query.Pagination, cancellationToken);
+        var page = await projectRepository.GetProjectsAsync(
+            query.Pagination,
+            query.Sort,
+            cancellationToken);
         var projects = page.Items
             .Select(project =>
                 new ProjectDto

@@ -100,8 +100,10 @@
       <app-data-table
         [columns]="projectColumns"
         [rows]="tableRows()"
+        [activeSort]="sort()"
         [loading]="loading()"
         emptyMessage="No projects found."
+        (sortChange)="changeSort($event)"
       />
       <app-pagination
         [page]="page()"

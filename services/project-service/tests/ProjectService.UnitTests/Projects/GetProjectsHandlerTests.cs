@@ -27,7 +27,7 @@ public sealed class GetProjectsHandlerTests
         var handler = new GetProjectsHandler(repository);
 
         var result = await handler.Handle(
-            new GetProjectsQuery(new PaginationQuery()),
+            new GetProjectsQuery(new PaginationQuery(), ProjectSort.Default),
             CancellationToken.None);
 
         Assert.Equal([new ProjectDto(id, "Task Platform", "A project description", teamId)], result.Items);
@@ -77,6 +77,7 @@ public sealed class GetProjectsHandlerTests
 
         public Task<PaginatedList<Project>> GetProjectsAsync(
             PaginationQuery pagination,
+            ProjectSort sort,
             CancellationToken cancellationToken)
         {
             return Task.FromResult(new PaginatedList<Project>(

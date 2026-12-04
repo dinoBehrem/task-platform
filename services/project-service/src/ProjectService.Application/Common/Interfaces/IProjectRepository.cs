@@ -1,4 +1,5 @@
 using ProjectService.Application.Common.Models;
+using ProjectService.Application.Projects.Queries.GetProjects;
 using ProjectService.Domain.Projects;
 
 namespace ProjectService.Application.Common.Interfaces;
@@ -11,6 +12,7 @@ public interface IProjectRepository
 
     Task<PaginatedList<Project>> GetProjectsAsync(
         PaginationQuery pagination,
+        ProjectSort sort,
         CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Project>> GetByTeamIdAsync(Guid teamId, CancellationToken cancellationToken);
