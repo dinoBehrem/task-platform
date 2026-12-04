@@ -1,5 +1,7 @@
 using ProjectService.Application.Common.Interfaces;
+using ProjectService.Application.Common.Models;
 using ProjectService.Application.Projects.DTOs;
+using ProjectService.Application.Projects.Queries.GetProjects;
 using ProjectService.Application.Teams;
 using ProjectService.Domain.Projects;
 using ProjectService.Domain.Teams;
@@ -143,6 +145,18 @@ public sealed class TeamManagementHandlerTests
         public Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken)
         {
             return Task.FromResult(projects);
+        }
+
+        public Task<PaginatedList<Project>> GetProjectsAsync(
+            PaginationQuery pagination,
+            ProjectSort sort,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new PaginatedList<Project>(
+                projects.Skip(pagination.Skip).Take(pagination.PageSize).ToArray(),
+                pagination.Page,
+                pagination.PageSize,
+                projects.Count));
         }
 
         public Task<IReadOnlyList<Project>> GetByTeamIdAsync(

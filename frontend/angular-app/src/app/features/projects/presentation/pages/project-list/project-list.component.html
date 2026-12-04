@@ -93,24 +93,26 @@
     </button>
   </form>
 
-  @if (loading()) {
-    <p>Loading projects...</p>
-  } @else if (error()) {
+  @if (error()) {
     <p role="alert">{{ error() }}</p>
   } @else {
-    @if (projects().length === 0) {
-      <p>No projects found.</p>
-    } @else {
-      <ul class="project-list">
-        @for (project of projects(); track project.id) {
-          <li>
-            <h2>{{ project.name }}</h2>
-            <p>{{ project.description }}</p>
-            <small>{{ project.id }}</small>
-          </li>
-        }
-      </ul>
-    }
+    <div class="projects-results">
+      <app-data-table
+        [columns]="projectColumns"
+        [rows]="tableRows()"
+        [activeSort]="sort()"
+        [loading]="loading()"
+        emptyMessage="No projects found."
+        (sortChange)="changeSort($event)"
+      />
+      <app-pagination
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [totalItems]="totalCount()"
+        (pageChange)="changePage($event)"
+        (pageSizeChange)="changePageSize($event)"
+      />
+    </div>
   }
 
 </section>

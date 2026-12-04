@@ -1,4 +1,5 @@
 using ProjectService.Application.Common.Interfaces;
+using ProjectService.Application.Common.Models;
 using ProjectService.Application.Projects.DTOs;
 using ProjectService.Application.Projects.Queries.GetProjects;
 using ProjectService.Domain.Projects;
@@ -25,9 +26,41 @@ public sealed class GetProjectsHandlerTests
         ]);
         var handler = new GetProjectsHandler(repository);
 
-        var result = await handler.Handle(new GetProjectsQuery(), CancellationToken.None);
+        var result = await handler.Handle(
+            new GetProjectsQuery(new PaginationQuery(), ProjectSort.Default),
+            CancellationToken.None);
 
-        Assert.Equal([new ProjectDto(id, "Task Platform", "A project description", teamId)], result);
+        Assert.Equal([new ProjectDto(id, "Task Platform", "A project description", teamId)], result.Items);
+        Assert.Equal(1, result.Page);
+        Assert.Equal(10, result.PageSize);
+        Assert.Equal(1, result.TotalCount);
+        Assert.Equal(1, result.TotalPages);
+        Assert.False(result.HasPreviousPage);
+        Assert.False(result.HasNextPage);
+    }
+
+    [Fact]
+    public void PaginatedList_IndicatesPreviousAndNextPages()
+    {
+        var result = new PaginatedList<ProjectDto>(
+            [],
+            Page: 2,
+            PageSize: 10,
+            TotalCount: 25);
+
+        Assert.Equal(3, result.TotalPages);
+        Assert.True(result.HasPreviousPage);
+        Assert.True(result.HasNextPage);
+    }
+
+    [Fact]
+    public void PaginationQuery_ClampsInvalidPageAndOversizedPageSize()
+    {
+        var pagination = new PaginationQuery(page: 0, pageSize: 500);
+
+        Assert.Equal(1, pagination.Page);
+        Assert.Equal(PaginationQuery.MaxPageSize, pagination.PageSize);
+        Assert.Equal(0, pagination.Skip);
     }
 
     private sealed class FakeProjectRepository(IReadOnlyList<Project> projects) : IProjectRepository
@@ -40,6 +73,18 @@ public sealed class GetProjectsHandlerTests
         public Task<IReadOnlyList<Project>> GetAllAsync(CancellationToken cancellationToken)
         {
             return Task.FromResult(projects);
+        }
+
+        public Task<PaginatedList<Project>> GetProjectsAsync(
+            PaginationQuery pagination,
+            ProjectSort sort,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new PaginatedList<Project>(
+                projects.Skip(pagination.Skip).Take(pagination.PageSize).ToArray(),
+                pagination.Page,
+                pagination.PageSize,
+                projects.Count));
         }
 
         public Task<IReadOnlyList<Project>> GetByTeamIdAsync(

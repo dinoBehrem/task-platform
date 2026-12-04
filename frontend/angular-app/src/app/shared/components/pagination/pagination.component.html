@@ -1,0 +1,53 @@
+<nav class="pagination" aria-label="Pagination">
+  <span class="pagination__summary" aria-live="polite">
+    {{ firstItem }}-{{ lastItem }} of {{ totalItems }}
+  </span>
+
+  <label class="pagination__page-size">
+    Rows per page
+    <select
+      [value]="pageSize"
+      (change)="changePageSize($event)"
+      aria-label="Rows per page"
+    >
+      @for (option of pageSizeOptions; track option) {
+        <option [value]="option">{{ option }}</option>
+      }
+    </select>
+  </label>
+
+  <div class="pagination__controls">
+    <button
+      type="button"
+      class="pagination__button"
+      aria-label="Previous page"
+      [disabled]="page <= 1"
+      (click)="previousPage()"
+    >
+      &lsaquo;
+    </button>
+
+    @for (pageNumber of visiblePages; track pageNumber) {
+      <button
+        type="button"
+        class="pagination__button"
+        [class.pagination__button--active]="pageNumber === page"
+        [attr.aria-current]="pageNumber === page ? 'page' : null"
+        [attr.aria-label]="'Go to page ' + pageNumber"
+        (click)="goToPage(pageNumber)"
+      >
+        {{ pageNumber }}
+      </button>
+    }
+
+    <button
+      type="button"
+      class="pagination__button"
+      aria-label="Next page"
+      [disabled]="page >= totalPages"
+      (click)="nextPage()"
+    >
+      &rsaquo;
+    </button>
+  </div>
+</nav>

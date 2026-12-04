@@ -51,24 +51,7 @@ button:disabled {
   cursor: wait;
 }
 
-.project-list {
-  list-style: none;
-  padding: 0;
+.projects-results {
   display: grid;
   gap: 1rem;
-}
-
-.project-list li {
-  padding: 1rem;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: #fff;
-}
-
-.project-list h2 {
-  margin-top: 0;
-}
-
-small {
-  color: #666;
 }

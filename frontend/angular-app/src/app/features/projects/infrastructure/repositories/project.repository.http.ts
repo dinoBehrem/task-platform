@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
+import { PagedResult } from '../../../../core/models/paged-result';
+import { PaginationParams } from '../../../../core/models/pagination-params';
 import { Project } from '../../domain/models/project.model';
 import { Team } from '../../domain/models/team.model';
 import { CreateProjectRequest, ProjectRepository } from '../../application/ports/project.repository';
@@ -15,15 +17,17 @@ export class HttpProjectRepository extends ProjectRepository {
     super();
   }
 
-  getProjects(): Observable<Project[]> {
-    return this.projectsApi.getProjects().pipe(
-      map(projects =>
-        projects.map(project => ({
+  getProjects(params: PaginationParams): Observable<PagedResult<Project>> {
+    return this.projectsApi.getProjects(params).pipe(
+      map(result => ({
+        ...result,
+        items: result.items.map(project => ({
           id: project.id,
           name: project.name,
-          description: project.description
+          description: project.description,
+          teamId: project.teamId
         }))
-      )
+      }))
     );
   }
 
@@ -43,7 +47,8 @@ export class HttpProjectRepository extends ProjectRepository {
       map(project => ({
         id: project.id,
         name: project.name,
-        description: project.description
+        description: project.description,
+        teamId: project.teamId
       }))
     );
   }
