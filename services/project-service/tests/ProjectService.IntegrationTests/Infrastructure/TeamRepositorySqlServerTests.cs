@@ -24,13 +24,22 @@ public sealed class TeamRepositorySqlServerTests : IAsyncLifetime
             .Options;
 
         dbContext = new ProjectDbContext(options);
-        await dbContext.Database.EnsureCreatedAsync();
+        await dbContext.Database.MigrateAsync();
     }
 
-    public async Task DisposeAsync()
-    {
-        await dbContext.DisposeAsync();
-        await sqlServer.DisposeAsync();
+   public async Task DisposeAsync()
+   {
+        try
+        {
+            if (dbContext is not null)
+            {
+                await dbContext.DisposeAsync();
+            }
+        }
+        finally
+        {
+            await sqlServer.DisposeAsync();
+        }
     }
 
     [Fact]
