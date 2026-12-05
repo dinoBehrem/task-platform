@@ -33,4 +33,5 @@ services:
       sqlserver:
         condition: service_healthy
     environment:
+      ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__ProjectDatabase: "Server=sqlserver,1433;Database=TaskPlatform;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"

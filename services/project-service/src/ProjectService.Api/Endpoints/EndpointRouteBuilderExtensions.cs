@@ -9,7 +9,10 @@ public static class EndpointRouteBuilderExtensions
     {
         endpoints.MapProjectEndpoints();
         endpoints.MapTeamEndpoints();
-        endpoints.MapHealthChecks("/health");
+        endpoints.MapHealthChecks("/health")
+            .WithName("Health")
+            .WithSummary("Health check")
+            .WithTags("Health");
         return endpoints;
     }
 }

@@ -35,6 +35,7 @@ public static class ProjectEndpoints
         })
             .WithName("CreateProject")
             .WithSummary("Create a project")
+            .WithTags("Projects")
             .Produces<ProjectDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -72,6 +73,7 @@ public static class ProjectEndpoints
         })
             .WithName("GetProjects")
             .WithSummary("Get projects")
+            .WithTags("Projects")
             .WithDescription(
                 $"Returns a page of projects. Page defaults to {PaginationQuery.DefaultPage}; " +
                 $"pageSize defaults to {PaginationQuery.DefaultPageSize} and is capped at {PaginationQuery.MaxPageSize}. " +
