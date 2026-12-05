@@ -1,3 +1,7 @@
+### OpenAPI document
+GET http://localhost:8080/openapi/v1.json
+Accept: application/json
+
 ### Get projects
 GET http://localhost:8080/api/projects?page=1&pageSize=10&sortBy=id&sortDirection=Asc
 Accept: application/json
