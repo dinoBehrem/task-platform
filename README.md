@@ -48,7 +48,7 @@
  ### Prerequisites
  
  - Docker with Compose v2, with at least 4 GB of memory for Docker. SQL Server alone wants about 2 GB. Later phases add more containers, but Compose profiles let you start only what a lab needs.
- - Only if you run a service outside Docker: the .NET SDK, Node.js and Go versions pinned in each service (`global.json`, `.nvmrc`, `go.mod`).
+ - Only if you run a service outside Docker: the .NET 10 SDK, plus Node.js and Go versions pinned in each service (`.nvmrc`, `go.mod`).
  
  ### Run everything
  
