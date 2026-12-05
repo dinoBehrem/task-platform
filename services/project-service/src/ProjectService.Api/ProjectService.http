@@ -2,8 +2,20 @@
 GET http://localhost:8080/openapi/v1.json
 Accept: application/json
 
+### Health check
+GET http://localhost:8080/health
+Accept: application/json
+
 ### Get projects
 GET http://localhost:8080/api/projects?page=1&pageSize=10&sortBy=id&sortDirection=Asc
+Accept: application/json
+
+### Get projects with an invalid sort column
+GET http://localhost:8080/api/projects?sortBy=unknown
+Accept: application/json
+
+### Get projects with an invalid sort direction
+GET http://localhost:8080/api/projects?sortDirection=Sideways
 Accept: application/json
 
 ### Create a project (uses the seeded Default Team)
@@ -26,6 +38,16 @@ Content-Type: application/json
   "teamId": "00000000-0000-0000-0000-000000000001"
 }
 
+### Create a project with an unknown team
+POST http://localhost:8080/api/projects
+Content-Type: application/json
+
+{
+  "name": "Orphan project",
+  "description": "This request should return a not-found problem.",
+  "teamId": "ffffffff-ffff-ffff-ffff-ffffffffffff"
+}
+
 ### Create a team
 POST http://localhost:8080/api/teams
 Content-Type: application/json
@@ -34,12 +56,28 @@ Content-Type: application/json
   "name": "Platform"
 }
 
+### Create a team with a validation error
+POST http://localhost:8080/api/teams
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
 ### List teams
 GET http://localhost:8080/api/teams
 Accept: application/json
 
 ### Get a team (replace with an ID returned when creating a team)
 GET http://localhost:8080/api/teams/93db1613-0da0-4825-88fc-fe0cb1bb43ad
+Accept: application/json
+
+### Get a team with an invalid GUID
+GET http://localhost:8080/api/teams/not-a-guid
+Accept: application/json
+
+### Get an unknown team
+GET http://localhost:8080/api/teams/ffffffff-ffff-ffff-ffff-ffffffffffff
 Accept: application/json
 
 ### Add a team member (replace teamId with an existing team ID)
@@ -51,8 +89,62 @@ Content-Type: application/json
   "role": "Member"
 }
 
+### Add a team member with an invalid team GUID
+POST http://localhost:8080/api/teams/not-a-guid/members
+Content-Type: application/json
+
+{
+  "userId": "00000000-0000-0000-0000-000000000002",
+  "role": "Member"
+}
+
+### Add a team member with a validation error
+POST http://localhost:8080/api/teams/93db1613-0da0-4825-88fc-fe0cb1bb43ad/members
+Content-Type: application/json
+
+{
+  "userId": "00000000-0000-0000-0000-000000000000",
+  "role": ""
+}
+
+### Add a team member to an unknown team
+POST http://localhost:8080/api/teams/ffffffff-ffff-ffff-ffff-ffffffffffff/members
+Content-Type: application/json
+
+{
+  "userId": "00000000-0000-0000-0000-000000000002",
+  "role": "Member"
+}
+
+### Add a team member who is already a member
+POST http://localhost:8080/api/teams/93db1613-0da0-4825-88fc-fe0cb1bb43ad/members
+Content-Type: application/json
+
+{
+  "userId": "00000000-0000-0000-0000-000000000002",
+  "role": "Member"
+}
+
 ### Remove a team member
 DELETE http://localhost:8080/api/teams/93db1613-0da0-4825-88fc-fe0cb1bb43ad/members/00000000-0000-0000-0000-000000000002
+
+### Remove a team member with an invalid team GUID
+DELETE http://localhost:8080/api/teams/not-a-guid/members/00000000-0000-0000-0000-000000000002
+
+### Remove a team member with an invalid user GUID
+DELETE http://localhost:8080/api/teams/93db1613-0da0-4825-88fc-fe0cb1bb43ad/members/not-a-guid
+
+### Remove a membership that does not exist
+DELETE http://localhost:8080/api/teams/93db1613-0da0-4825-88fc-fe0cb1bb43ad/members/ffffffff-ffff-ffff-ffff-ffffffffffff
+
 ### List a team's projects
 GET http://localhost:8080/api/teams/93db1613-0da0-4825-88fc-fe0cb1bb43ad/projects
+Accept: application/json
+
+### List a team's projects with an invalid team GUID
+GET http://localhost:8080/api/teams/not-a-guid/projects
+Accept: application/json
+
+### List projects for an unknown team
+GET http://localhost:8080/api/teams/ffffffff-ffff-ffff-ffff-ffffffffffff/projects
 Accept: application/json

@@ -26,6 +26,7 @@ public static class TeamEndpoints
         })
             .WithName("CreateTeam")
             .WithSummary("Create a team")
+            .WithTags("Teams")
             .Produces<TeamDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem();
 
@@ -38,6 +39,7 @@ public static class TeamEndpoints
         })
             .WithName("GetTeams")
             .WithSummary("List teams")
+            .WithTags("Teams")
             .Produces<IReadOnlyList<TeamDto>>(StatusCodes.Status200OK);
 
         endpoints.MapGet("/api/teams/{teamId}", async (
@@ -60,6 +62,7 @@ public static class TeamEndpoints
         })
             .WithName("GetTeam")
             .WithSummary("Get a team")
+            .WithTags("Teams")
             .Produces<TeamDto>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -105,6 +108,7 @@ public static class TeamEndpoints
         })
             .WithName("AddTeamMember")
             .WithSummary("Add a member to a team")
+            .WithTags("Teams")
             .Produces<TeamMemberDto>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -140,6 +144,7 @@ public static class TeamEndpoints
         })
             .WithName("RemoveTeamMember")
             .WithSummary("Remove a member from a team")
+            .WithTags("Teams")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -163,6 +168,7 @@ public static class TeamEndpoints
         })
             .WithName("GetTeamProjects")
             .WithSummary("List a team's projects")
+            .WithTags("Teams")
             .Produces<IReadOnlyList<ProjectDto>>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
