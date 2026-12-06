@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "services/project-service/**"
+      - "labs/**"
       - ".github/workflows/project-service.yml"
   pull_request:
     paths:
       - "services/project-service/**"
+      - "labs/**"
       - ".github/workflows/project-service.yml"
   workflow_dispatch:
 
