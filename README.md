@@ -67,6 +67,19 @@
  docker compose --profile observability up -d   # Phase 4: Grafana, Prometheus, Loki, Tempo
  ```
  
+ ### Run the published Project Service image
+
+ After the Project Service CI workflow succeeds for a push to the default branch, the CD workflow publishes `latest` and `sha-<commit-sha>` tags to Docker Hub. Replace `YOUR_DOCKERHUB_USERNAME` below with the Docker Hub username configured in GitHub Actions. If the image is private, run `docker login` first.
+
+ The service needs a reachable SQL Server. Set `YOUR_SQL_SERVER_HOST` to a hostname or IP address that the container can reach, and replace `YOUR_SA_PASSWORD` with the SQL Server password:
+
+ ```bash
+ docker pull YOUR_DOCKERHUB_USERNAME/project-service:latest
+ docker run --rm --name project-service -p 8081:8080 -e "ConnectionStrings__ProjectDatabase=Server=YOUR_SQL_SERVER_HOST,1433;Database=TaskPlatform;User Id=sa;Password=YOUR_SA_PASSWORD;TrustServerCertificate=True;" YOUR_DOCKERHUB_USERNAME/project-service:latest
+ ```
+
+ The API listens on http://localhost:8081. The container applies pending database migrations at startup. To run a specific published commit instead, use its `sha-<commit-sha>` tag in both commands.
+
  ### Everyday commands
  
  Run these from `infrastructure/`:
