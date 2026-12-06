@@ -1,7 +1,7 @@
 # Lab 01: REST foundation
 
 - **Phase:** 1
-- **Date:** 2026-11-30
+- **Date:** 2026-12-06
 - **Time:** Not recorded
 - **Links:** —
 
@@ -15,7 +15,7 @@ The API applies pending Entity Framework Core migrations during startup. The Com
 
 ## Experiment
 
-The API builds with startup migration enabled; Compose configuration validates the SQL Server readiness dependency.
+Started the stack and confirmed SQL Server became healthy before the API started. Stopped `sqlserver` with `docker compose stop sqlserver`: Docker reported the container as exited, not unhealthy, because health checks stop with the container. The API's `/health` endpoint still returned 200, while a database-backed projects request returned 500 Problem Details. After starting SQL Server and waiting for it to become healthy, the projects request succeeded again.
 
 ## When to use
 
