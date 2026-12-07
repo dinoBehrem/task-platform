@@ -1,7 +1,9 @@
 name: Project Service
 
 on:
-  push: {}
+  push:
+    branches:
+      - main
   pull_request: {}
   workflow_dispatch:
 
@@ -59,7 +61,7 @@ jobs:
 
           if [[ "$run_build" != true ]]; then
             changed_files="$(git diff --name-only "$base_sha" "$head_sha")"
-            if grep -Eq '^(services/project-service/|labs/|\.github/workflows/project-service[^/]*\.yml$)' <<< "$changed_files"; then
+            if grep -Eq '^(services/project-service/|labs/)' <<< "$changed_files"; then
               run_build=true
             fi
           fi
