@@ -4,6 +4,8 @@ on:
   workflow_run:
     workflows: ["Project Service"]
     types: [completed]
+    branches:
+      - main
 
 permissions:
   contents: read
