@@ -1,0 +1,96 @@
+import { parse } from 'graphql';
+
+export const typeDefs = parse(/* GraphQL */ `
+  """A task that belongs to a project."""
+  type Task {
+    """The task's unique identifier."""
+    id: ID!
+
+    """The identifier of the project this task belongs to."""
+    projectId: ID!
+
+    """The task's title."""
+    title: String!
+
+    """The task's current status."""
+    status: TaskStatus!
+
+    """The task's priority."""
+    priority: TaskPriority!
+
+    """The time the task was created, represented as an ISO 8601 string."""
+    createdAt: String!
+  }
+
+  """The lifecycle status of a task."""
+  enum TaskStatus {
+    """The task has not been started."""
+    TODO
+
+    """The task is currently being worked on."""
+    IN_PROGRESS
+
+    """The task has been completed."""
+    DONE
+  }
+
+  """The relative importance of a task."""
+  enum TaskPriority {
+    """The task has low importance."""
+    LOW
+
+    """The task has normal importance."""
+    MEDIUM
+
+    """The task has high importance."""
+    HIGH
+  }
+
+  """Fields required to create a task."""
+  input CreateTaskInput {
+    """The identifier of the project this task belongs to."""
+    projectId: ID!
+
+    """The task's title."""
+    title: String!
+
+    """The task's initial status."""
+    status: TaskStatus!
+
+    """The task's priority."""
+    priority: TaskPriority!
+  }
+
+  """Fields that can be changed on an existing task."""
+  input UpdateTaskInput {
+    """The replacement title for the task."""
+    title: String
+
+    """The replacement status for the task."""
+    status: TaskStatus
+
+    """The replacement priority for the task."""
+    priority: TaskPriority
+  }
+
+  """Queries for reading tasks."""
+  type Query {
+    """Returns the tasks belonging to a project."""
+    tasks(projectId: ID!): [Task!]!
+
+    """Returns a task by its identifier, or null if it does not exist."""
+    task(id: ID!): Task
+  }
+
+  """Mutations for creating, updating, and deleting tasks."""
+  type Mutation {
+    """Creates a task and returns the created task."""
+    createTask(input: CreateTaskInput!): Task!
+
+    """Updates a task and returns it, or null if it does not exist."""
+    updateTask(id: ID!, input: UpdateTaskInput!): Task
+
+    """Deletes a task and returns whether it existed."""
+    deleteTask(id: ID!): Boolean!
+  }
+`);

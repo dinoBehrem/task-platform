@@ -138,7 +138,7 @@
  
  ## Roadmap
  
- - [ ] **Phase 1, REST foundation:** Project Service, SQL Server, nginx, Docker Compose, CI
+ - [X] **Phase 1, REST foundation:** Project Service, SQL Server, nginx, Docker Compose, CI
  - [ ] **Phase 2, GraphQL and MongoDB:** Task Service
  - [ ] **Phase 3, gRPC, Go and Cassandra:** Activity Service
  - [ ] **Phase 4, Observability:** OpenTelemetry, traces, dashboards
