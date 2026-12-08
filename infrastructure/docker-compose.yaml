@@ -35,3 +35,16 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__ProjectDatabase: "Server=sqlserver,1433;Database=TaskPlatform;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"
+  mongodb:
+    image: mongo:8.0
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "${MONGO_INITDB_ROOT_USERNAME}"
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_INITDB_ROOT_PASSWORD}"
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
