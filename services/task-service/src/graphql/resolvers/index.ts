@@ -4,6 +4,7 @@ import type { TaskContext } from '../context.js';
 import { dateTimeScalar } from '../scalars/date-time.scalar.js';
 import type { CreateTaskInput } from '../../application/tasks/commands/create-task.js';
 import type { UpdateTaskInput } from '../../application/tasks/commands/update-task.js';
+import type { Task } from '../../domain/tasks/task.js';
 
 function toGraphQLError(error: unknown): never {
   if (error instanceof ApplicationError) {
@@ -16,6 +17,9 @@ function toGraphQLError(error: unknown): never {
 
 export const resolvers = {
   DateTime: dateTimeScalar,
+  Task: {
+    id: (task: Task) => task._id,
+  },
   Query: {
     tasks: (
       _parent: unknown,

@@ -5,9 +5,11 @@ import type { TaskStatus } from '../../../domain/tasks/task-status.js';
 import { isTaskStatus } from '../../../domain/tasks/task-status.js';
 import type { Task } from '../../../domain/tasks/task.js';
 import type { TaskRepository } from '../task.repository.js';
+import { normalizeTaskLabels } from './normalize-task-labels.js';
 
 export interface UpdateTaskInput {
   title?: string | null;
+  labels?: string[] | null;
   status?: TaskStatus | null;
   priority?: TaskPriority | null;
 }
@@ -21,7 +23,12 @@ export class UpdateTaskCommand {
       return null;
     }
 
-    if (input.title === null || input.status === null || input.priority === null) {
+    if (
+      input.title === null
+      || input.labels === null
+      || input.status === null
+      || input.priority === null
+    ) {
       throw new ApplicationError(
         'Task fields cannot be null when updating.',
         'BAD_USER_INPUT',
@@ -33,6 +40,9 @@ export class UpdateTaskCommand {
         throw new ApplicationError('Task title is required.', 'BAD_USER_INPUT');
       }
       task.title = input.title.trim();
+    }
+    if (input.labels !== undefined) {
+      task.labels = normalizeTaskLabels(input.labels);
     }
     if (input.status !== undefined) {
       if (!isTaskStatus(input.status)) {

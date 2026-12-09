@@ -5,6 +5,7 @@ type Task {
   id: ID!
   projectId: ID!
   title: String!
+  labels: [String!]!
   status: TaskStatus!
   priority: TaskPriority!
   createdAt: DateTime!
@@ -25,12 +26,14 @@ enum TaskPriority {
 input CreateTaskInput {
   projectId: ID!
   title: String!
+  labels: [String!]
   status: TaskStatus!
   priority: TaskPriority!
 }
 
 input UpdateTaskInput {
   title: String
+  labels: [String!]
   status: TaskStatus
   priority: TaskPriority
 }

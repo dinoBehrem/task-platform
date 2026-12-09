@@ -14,6 +14,9 @@ export const typeDefs = parse(/* GraphQL */ `
     """The task's title."""
     title: String!
 
+    """Labels embedded with the task."""
+    labels: [String!]!
+
     """The task's current status."""
     status: TaskStatus!
 
@@ -56,6 +59,9 @@ export const typeDefs = parse(/* GraphQL */ `
     """The task's title."""
     title: String!
 
+    """Optional labels to store with the task."""
+    labels: [String!]
+
     """The task's initial status."""
     status: TaskStatus!
 
@@ -67,6 +73,9 @@ export const typeDefs = parse(/* GraphQL */ `
   input UpdateTaskInput {
     """The replacement title for the task."""
     title: String
+
+    """Replacement labels for the task; an empty list clears them."""
+    labels: [String!]
 
     """The replacement status for the task."""
     status: TaskStatus

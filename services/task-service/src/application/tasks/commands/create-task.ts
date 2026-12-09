@@ -6,10 +6,12 @@ import type { TaskStatus } from '../../../domain/tasks/task-status.js';
 import { isTaskStatus } from '../../../domain/tasks/task-status.js';
 import type { Task } from '../../../domain/tasks/task.js';
 import type { TaskRepository } from '../task.repository.js';
+import { normalizeTaskLabels } from './normalize-task-labels.js';
 
 export interface CreateTaskInput {
   projectId: string;
   title: string;
+  labels?: string[];
   status: TaskStatus;
   priority: TaskPriority;
 }
@@ -37,6 +39,7 @@ export class CreateTaskCommand {
     if (!isTaskPriority(input.priority)) {
       throw new ApplicationError('Invalid task priority.', 'BAD_USER_INPUT');
     }
+    const labels = normalizeTaskLabels(input.labels ?? []);
 
     if (!await this.projects.exists(input.projectId)) {
       throw new ApplicationError(
@@ -46,9 +49,10 @@ export class CreateTaskCommand {
     }
 
     return this.repository.create({
-      id: randomUUID(),
+      _id: randomUUID(),
       projectId: input.projectId,
       title: input.title.trim(),
+      labels,
       status: input.status,
       priority: input.priority,
       createdAt: new Date(),

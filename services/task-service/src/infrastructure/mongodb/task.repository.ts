@@ -27,7 +27,7 @@ export class MongoTaskRepository implements TaskRepository {
 
   async update(task: Task): Promise<Task> {
     await this.collection.replaceOne(
-      { _id: task.id },
+      { _id: task._id },
       this.toDocument(task),
     );
     return task;
@@ -39,18 +39,20 @@ export class MongoTaskRepository implements TaskRepository {
   }
 
   private readonly toDomain = (document: TaskDocument): Task => ({
-    id: document._id,
+    _id: document._id,
     projectId: document.projectId,
     title: document.title,
+    labels: document.labels ?? [],
     status: document.status,
     priority: document.priority,
     createdAt: new Date(document.createdAt),
   });
 
   private readonly toDocument = (task: Task): TaskDocument => ({
-    _id: task.id,
+    _id: task._id,
     projectId: task.projectId,
     title: task.title,
+    labels: task.labels,
     status: task.status,
     priority: task.priority,
     createdAt: task.createdAt,
