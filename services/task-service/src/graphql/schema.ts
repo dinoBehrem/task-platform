@@ -1,6 +1,8 @@
 import { parse } from 'graphql';
 
 export const typeDefs = parse(/* GraphQL */ `
+  scalar DateTime
+
   """A task that belongs to a project."""
   type Task {
     """The task's unique identifier."""
@@ -19,7 +21,7 @@ export const typeDefs = parse(/* GraphQL */ `
     priority: TaskPriority!
 
     """The time the task was created, represented as an ISO 8601 string."""
-    createdAt: String!
+    createdAt: DateTime!
   }
 
   """The lifecycle status of a task."""

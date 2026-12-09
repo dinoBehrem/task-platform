@@ -1,44 +1,33 @@
-
-import { ApolloServer } from '@apollo/server';
-import { expressMiddleware } from '@as-integrations/express5';
-import express from 'express';
-import { mongoClient } from './data/mongoClient.js';
-import { resolvers } from './graphql/resolvers.js';
-import { typeDefs } from './graphql/schema.js';
-
-const app = express();
-
-const server = new ApolloServer({
-  typeDefs,
-  resolvers,
-});
+import type { Server } from 'node:http';
+import type { ApolloServer } from '@apollo/server';
+import { createApp } from './app.js';
+import { environment } from './config/environment.js';
+import { createTaskContext } from './graphql/context.js';
+import type { TaskContext } from './graphql/context.js';
+import { mongoClient } from './infrastructure/mongodb/client.js';
+import { MongoTaskRepository } from './infrastructure/mongodb/task.repository.js';
+import { ProjectServiceClient } from './infrastructure/project-service/project.client.js';
 
 await mongoClient.connect();
 
+const database = mongoClient.db();
+const repository = new MongoTaskRepository(database);
+const context = createTaskContext(repository, new ProjectServiceClient());
+
+let server: ApolloServer<TaskContext>;
+let httpServer: Server;
 try {
-  await server.start();
+  const appResult = await createApp(context);
+  server = appResult.server;
+  httpServer = appResult.app.listen(environment.port, '0.0.0.0', () => {
+    console.info(
+      `Task Service GraphQL endpoint listening on port ${environment.port}`,
+    );
+  });
 } catch (error) {
   await mongoClient.close();
   throw error;
 }
-
-app.get('/health', (_req, res) => {
-  res.status(200).json({ status: 'healthy' });
-});
-
-app.use(
-  '/graphql',
-  express.json(),
-  expressMiddleware(server),
-);
-
-const port = Number(process.env.PORT ?? 4000);
-
-const httpServer = app.listen(port, '0.0.0.0', () => {
-  console.info(
-    `Task Service GraphQL endpoint listening on port ${port}`,
-  );
-});
 
 let shuttingDown = false;
 

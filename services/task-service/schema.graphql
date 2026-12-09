@@ -1,0 +1,47 @@
+scalar DateTime
+
+"""A task that belongs to a project."""
+type Task {
+  id: ID!
+  projectId: ID!
+  title: String!
+  status: TaskStatus!
+  priority: TaskPriority!
+  createdAt: DateTime!
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+input CreateTaskInput {
+  projectId: ID!
+  title: String!
+  status: TaskStatus!
+  priority: TaskPriority!
+}
+
+input UpdateTaskInput {
+  title: String
+  status: TaskStatus
+  priority: TaskPriority
+}
+
+type Query {
+  tasks(projectId: ID!): [Task!]!
+  task(id: ID!): Task
+}
+
+type Mutation {
+  createTask(input: CreateTaskInput!): Task!
+  updateTask(id: ID!, input: UpdateTaskInput!): Task
+  deleteTask(id: ID!): Boolean!
+}

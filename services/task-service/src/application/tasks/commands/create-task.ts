@@ -1,0 +1,57 @@
+import { randomUUID } from 'node:crypto';
+import { ApplicationError } from '../../errors/application-error.js';
+import type { TaskPriority } from '../../../domain/tasks/task-priority.js';
+import { isTaskPriority } from '../../../domain/tasks/task-priority.js';
+import type { TaskStatus } from '../../../domain/tasks/task-status.js';
+import { isTaskStatus } from '../../../domain/tasks/task-status.js';
+import type { Task } from '../../../domain/tasks/task.js';
+import type { TaskRepository } from '../task.repository.js';
+
+export interface CreateTaskInput {
+  projectId: string;
+  title: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+}
+
+export interface ProjectLookup {
+  exists(projectId: string): Promise<boolean>;
+}
+
+export class CreateTaskCommand {
+  constructor(
+    private readonly repository: TaskRepository,
+    private readonly projects: ProjectLookup,
+  ) {}
+
+  async execute(input: CreateTaskInput): Promise<Task> {
+    if (!input.projectId.trim()) {
+      throw new ApplicationError('Project ID is required.', 'BAD_USER_INPUT');
+    }
+    if (!input.title.trim()) {
+      throw new ApplicationError('Task title is required.', 'BAD_USER_INPUT');
+    }
+    if (!isTaskStatus(input.status)) {
+      throw new ApplicationError('Invalid task status.', 'BAD_USER_INPUT');
+    }
+    if (!isTaskPriority(input.priority)) {
+      throw new ApplicationError('Invalid task priority.', 'BAD_USER_INPUT');
+    }
+
+    if (!await this.projects.exists(input.projectId)) {
+      throw new ApplicationError(
+        `Project '${input.projectId}' was not found.`,
+        'NOT_FOUND',
+      );
+    }
+
+    return this.repository.create({
+      id: randomUUID(),
+      projectId: input.projectId,
+      title: input.title.trim(),
+      status: input.status,
+      priority: input.priority,
+      createdAt: new Date(),
+    });
+  }
+}
