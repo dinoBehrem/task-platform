@@ -52,6 +52,22 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+  task-api:
+    build:
+      context: ../services/task-service
+      dockerfile: Dockerfile
+    container_name: task-api
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      project-service:
+        condition: service_started
+    environment:
+      MONGODB_URI: "mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/taskplatform?authSource=admin"
+      PROJECT_SERVICE_URL: "http://project-service:8080"
+      PORT: "4000"
+    ports:
+      - "4000:4000"
 
 volumes:
   mongodb_data:
