@@ -51,6 +51,7 @@ const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
           resolve();
         }
       });
+      httpServer.closeAllConnections();
     });
 
     await server.stop();
