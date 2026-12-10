@@ -5,12 +5,14 @@ import { environment } from './config/environment.js';
 import { createTaskContext } from './graphql/context.js';
 import type { TaskContext } from './graphql/context.js';
 import { mongoClient } from './infrastructure/mongodb/client.js';
+import { ensureTasksCollection } from './infrastructure/mongodb/collections.js';
 import { MongoTaskRepository } from './infrastructure/mongodb/task.repository.js';
 import { ProjectServiceClient } from './infrastructure/project-service/project.client.js';
 
 await mongoClient.connect();
 
 const database = mongoClient.db();
+await ensureTasksCollection(database);
 const repository = new MongoTaskRepository(database);
 const context = createTaskContext(repository, new ProjectServiceClient());
 
