@@ -1,0 +1,8 @@
+services:
+  sqlserver:
+    ports:
+      - "127.0.0.1:1433:1433"
+
+  mongodb:
+    ports:
+      - "127.0.0.1:27017:27017"

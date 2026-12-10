@@ -1,6 +1,8 @@
 import { parse } from 'graphql';
 
 export const typeDefs = parse(/* GraphQL */ `
+  scalar DateTime
+
   """A task that belongs to a project."""
   type Task {
     """The task's unique identifier."""
@@ -12,6 +14,9 @@ export const typeDefs = parse(/* GraphQL */ `
     """The task's title."""
     title: String!
 
+    """Labels embedded with the task."""
+    labels: [String!]!
+
     """The task's current status."""
     status: TaskStatus!
 
@@ -19,7 +24,7 @@ export const typeDefs = parse(/* GraphQL */ `
     priority: TaskPriority!
 
     """The time the task was created, represented as an ISO 8601 string."""
-    createdAt: String!
+    createdAt: DateTime!
   }
 
   """The lifecycle status of a task."""
@@ -54,6 +59,9 @@ export const typeDefs = parse(/* GraphQL */ `
     """The task's title."""
     title: String!
 
+    """Optional labels to store with the task."""
+    labels: [String!]
+
     """The task's initial status."""
     status: TaskStatus!
 
@@ -65,6 +73,9 @@ export const typeDefs = parse(/* GraphQL */ `
   input UpdateTaskInput {
     """The replacement title for the task."""
     title: String
+
+    """Replacement labels for the task; an empty list clears them."""
+    labels: [String!]
 
     """The replacement status for the task."""
     status: TaskStatus
