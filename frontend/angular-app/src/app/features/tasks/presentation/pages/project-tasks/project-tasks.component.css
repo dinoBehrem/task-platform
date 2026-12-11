@@ -1,0 +1,68 @@
+section > a {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+}
+
+form {
+  max-width: 32rem;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+}
+
+form h2 {
+  margin-top: 0;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 0.55rem;
+  font: inherit;
+}
+
+.form-field [aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.field-error,
+.form-error {
+  color: #b42318;
+}
+
+.field-error p,
+.field-help,
+.form-error {
+  margin: 0.35rem 0 0;
+}
+
+.field-help {
+  color: #555;
+}
+
+button {
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+}

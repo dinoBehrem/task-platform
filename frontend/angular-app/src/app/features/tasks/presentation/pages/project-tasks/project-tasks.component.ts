@@ -1,0 +1,115 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DataTableColumn, DataTableComponent } from '../../../../../shared/components/data-table/data-table.component';
+import { Task, TaskPriority, TaskStatus } from '../../../domain/models/task.model';
+import { TasksApiService } from '../../../infrastructure/api/tasks-api.service';
+
+type TaskTableRow = Task & {
+  labelsText: string;
+  createdAtText: string;
+};
+
+@Component({
+  selector: 'app-project-tasks',
+  standalone: true,
+  imports: [DataTableComponent, ReactiveFormsModule, RouterLink],
+  templateUrl: './project-tasks.component.html',
+  styleUrl: './project-tasks.component.css'
+})
+export class ProjectTasksComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly tasksApi = inject(TasksApiService);
+
+  readonly projectId = this.route.snapshot.paramMap.get('projectId') ?? '';
+  readonly tasks = signal<Task[]>([]);
+  readonly tableRows = computed<TaskTableRow[]>(() =>
+    this.tasks().map(task => ({
+      ...task,
+      labelsText: task.labels.join(', ') || '-',
+      createdAtText: new Date(task.createdAt).toLocaleString()
+    }))
+  );
+  readonly columns: DataTableColumn<TaskTableRow>[] = [
+    { key: 'title', label: 'Title' },
+    { key: 'status', label: 'Status' },
+    { key: 'priority', label: 'Priority' },
+    { key: 'labelsText', label: 'Labels' },
+    { key: 'createdAtText', label: 'Created' }
+  ];
+  readonly loading = signal(true);
+  readonly submitting = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly formError = signal<string | null>(null);
+  readonly taskForm = this.formBuilder.nonNullable.group({
+    title: ['', [Validators.required, Validators.maxLength(200)]],
+    labels: [''],
+    status: 'TODO' as TaskStatus,
+    priority: 'MEDIUM' as TaskPriority
+  });
+
+  ngOnInit(): void {
+    if (!this.projectId) {
+      this.error.set('A project ID is required.');
+      this.loading.set(false);
+      return;
+    }
+
+    this.loadTasks();
+  }
+
+  loadTasks(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.tasksApi.getTasks(this.projectId).subscribe({
+      next: tasks => {
+        this.tasks.set(tasks);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Could not load tasks.');
+        this.loading.set(false);
+      }
+    });
+  }
+
+  createTask(): void {
+    this.formError.set(null);
+    if (this.taskForm.invalid) {
+      this.taskForm.markAllAsTouched();
+      return;
+    }
+
+    const value = this.taskForm.getRawValue();
+    const labels = value.labels
+      .split(',')
+      .map(label => label.trim())
+      .filter(Boolean);
+
+    this.submitting.set(true);
+    this.tasksApi.createTask({
+      projectId: this.projectId,
+      title: value.title,
+      labels,
+      status: value.status,
+      priority: value.priority
+    }).subscribe({
+      next: task => {
+        this.tasks.update(tasks => [task, ...tasks]);
+        this.taskForm.reset({
+          title: '',
+          labels: '',
+          status: 'TODO',
+          priority: 'MEDIUM'
+        });
+        this.submitting.set(false);
+      },
+      error: () => {
+        this.formError.set('Could not create task.');
+        this.submitting.set(false);
+      }
+    });
+  }
+}

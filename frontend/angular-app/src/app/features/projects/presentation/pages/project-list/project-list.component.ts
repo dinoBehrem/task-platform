@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ApiErrorHandler } from '../../../../../core/http/api-error-handler';
 import {
   DataTableColumn,
@@ -52,6 +53,7 @@ export class ProjectListComponent implements OnInit {
   readonly formError = signal<string | null>(null);
   readonly fieldErrors = signal<Partial<Record<ProjectFormField, string[]>>>({});
   private readonly formBuilder = inject(FormBuilder);
+  private readonly router = inject(Router);
   readonly projectForm = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     description: ['', [Validators.maxLength(1000)]],
@@ -123,6 +125,10 @@ export class ProjectListComponent implements OnInit {
   changeSort(sort: DataTableSort): void {
     this.sort.set(sort);
     this.loadProjects(1);
+  }
+
+  openProject(project: Project): void {
+    void this.router.navigate(['/projects', project.id]);
   }
 
   createProject(): void {
