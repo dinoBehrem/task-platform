@@ -10,6 +10,7 @@ export async function createApp(context: TaskContext) {
   const server = new ApolloServer({
     typeDefs,
     resolvers,
+    stopOnTerminationSignals: false,
   });
 
   await server.start();
