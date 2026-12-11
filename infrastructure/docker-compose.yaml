@@ -8,6 +8,7 @@ services:
       - "8080:80"
     depends_on:
       - project-service
+      - task-api
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: sqlserver
