@@ -99,7 +99,7 @@
  |---|---|---|
  | Frontend | `cd frontend/angular-app && npm install && npm start` | `npm test` |
  | Project Service | `cd services/project-service && dotnet watch --project src/ProjectService.Api` | `dotnet test` |
- | Task Service (Phase 2) | `cd services/task-service && npm install && npm run dev` | `npm test` |
+ | Task Service (Phase 2) | `cd services/task-service && npm install && npm run dev` | `npm run typecheck && npm run build` |
  | Activity Service (Phase 3) | `cd services/activity-service && go run ./cmd/activity-service` | `go test ./...` |
  
  - `npm start` serves Angular on http://localhost:4200 and proxies `/api` and `/graphql` to nginx on http://localhost:8080 (see `proxy.conf.json`).
