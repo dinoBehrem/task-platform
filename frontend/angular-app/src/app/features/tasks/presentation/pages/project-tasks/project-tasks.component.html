@@ -1,0 +1,75 @@
+<section>
+  <a routerLink="/">Back to projects</a>
+  <h1>Project tasks</h1>
+
+  <form [formGroup]="taskForm" (ngSubmit)="createTask()" novalidate>
+    <h2>Create task</h2>
+
+    <div class="form-field">
+      <label for="task-title">Title</label>
+      <input
+        id="task-title"
+        formControlName="title"
+        maxlength="200"
+        [attr.aria-invalid]="taskForm.controls.title.invalid && taskForm.controls.title.touched"
+        aria-describedby="task-title-error"
+      />
+      <div id="task-title-error" class="field-error" aria-live="polite">
+        @if (taskForm.controls.title.hasError('required') && taskForm.controls.title.touched) {
+          <p>Title is required.</p>
+        } @else if (taskForm.controls.title.hasError('maxlength') && taskForm.controls.title.touched) {
+          <p>Title must be 200 characters or fewer.</p>
+        }
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="task-labels">Labels</label>
+      <input
+        id="task-labels"
+        formControlName="labels"
+        placeholder="frontend, urgent"
+      />
+      <p class="field-help">Separate labels with commas.</p>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="task-status">Status</label>
+        <select id="task-status" formControlName="status">
+          <option value="TODO">To do</option>
+          <option value="IN_PROGRESS">In progress</option>
+          <option value="DONE">Done</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="task-priority">Priority</label>
+        <select id="task-priority" formControlName="priority">
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+      </div>
+    </div>
+
+    @if (formError()) {
+      <p class="form-error" role="alert">{{ formError() }}</p>
+    }
+
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Creating...' : 'Create task' }}
+    </button>
+  </form>
+
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  } @else {
+    <app-data-table
+      [columns]="columns"
+      [rows]="tableRows()"
+      [loading]="loading()"
+      emptyMessage="No tasks found for this project."
+    />
+  }
+</section>

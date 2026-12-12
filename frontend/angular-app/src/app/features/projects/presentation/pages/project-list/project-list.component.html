@@ -103,6 +103,7 @@
         [activeSort]="sort()"
         [loading]="loading()"
         emptyMessage="No projects found."
+        (rowClick)="openProject($event)"
         (sortChange)="changeSort($event)"
       />
       <app-pagination
