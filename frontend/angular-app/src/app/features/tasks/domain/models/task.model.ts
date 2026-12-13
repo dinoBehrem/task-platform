@@ -22,3 +22,12 @@ export interface CreateTaskInput {
   priority: TaskPriority;
   dueDate?: string | null;
 }
+
+export interface UpdateTaskInput {
+  title?: string;
+  description?: string | null;
+  labels?: string[];
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  dueDate?: string | null;
+}

@@ -2,7 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { Apollo, gql } from 'apollo-angular';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { CreateTaskInput, Task } from '../../domain/models/task.model';
+import {
+  CreateTaskInput,
+  Task,
+  UpdateTaskInput
+} from '../../domain/models/task.model';
 
 interface TasksData {
   tasks: Task[];
@@ -10,6 +14,14 @@ interface TasksData {
 
 interface CreateTaskData {
   createTask: Task;
+}
+
+interface UpdateTaskData {
+  updateTask: Task | null;
+}
+
+interface DeleteTaskData {
+  deleteTask: boolean;
 }
 
 const TASK_FIELDS = gql`
@@ -44,6 +56,21 @@ const CREATE_TASK = gql`
   ${TASK_FIELDS}
 `;
 
+const UPDATE_TASK = gql`
+  mutation UpdateTask($id: ID!, $input: UpdateTaskInput!) {
+    updateTask(id: $id, input: $input) {
+      ...TaskFields
+    }
+  }
+  ${TASK_FIELDS}
+`;
+
+const DELETE_TASK = gql`
+  mutation DeleteTask($id: ID!) {
+    deleteTask(id: $id)
+  }
+`;
+
 @Injectable({ providedIn: 'root' })
 export class TasksApiService {
   private readonly apollo = inject(Apollo);
@@ -76,6 +103,36 @@ export class TasksApiService {
         }
 
         return result.data.createTask;
+      }));
+  }
+
+  updateTask(id: string, input: UpdateTaskInput): Observable<Task | null> {
+    return this.apollo
+      .mutate<UpdateTaskData, { id: string; input: UpdateTaskInput }>({
+        mutation: UPDATE_TASK,
+        variables: { id, input }
+      })
+      .pipe(map(result => {
+        if (!result.data) {
+          throw new Error('The task service returned no update result.');
+        }
+
+        return result.data.updateTask;
+      }));
+  }
+
+  deleteTask(id: string): Observable<boolean> {
+    return this.apollo
+      .mutate<DeleteTaskData, { id: string }>({
+        mutation: DELETE_TASK,
+        variables: { id }
+      })
+      .pipe(map(result => {
+        if (!result.data) {
+          throw new Error('The task service returned no delete result.');
+        }
+
+        return result.data.deleteTask;
       }));
   }
 }
