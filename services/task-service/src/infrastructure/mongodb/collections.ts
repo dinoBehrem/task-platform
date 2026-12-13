@@ -14,21 +14,25 @@ const tasksValidator = {
       '_id',
       'projectId',
       'title',
+      'description',
       'labels',
       'status',
       'priority',
+      'dueDate',
       'createdAt',
     ],
     properties: {
       _id: { bsonType: 'string' },
       projectId: { bsonType: 'string' },
       title: { bsonType: 'string', minLength: 1 },
+      description: { bsonType: ['string', 'null'] },
       labels: {
         bsonType: 'array',
         items: { bsonType: 'string' },
       },
       status: { enum: ['TODO', 'IN_PROGRESS', 'DONE'] },
       priority: { enum: ['LOW', 'MEDIUM', 'HIGH'] },
+      dueDate: { bsonType: ['date', 'null'] },
       createdAt: { bsonType: 'date' },
     },
     additionalProperties: false,
@@ -39,9 +43,11 @@ export interface TaskDocument extends Document {
   _id: string;
   projectId: string;
   title: string;
+  description: string | null;
   labels: string[];
   status: 'TODO' | 'IN_PROGRESS' | 'DONE';
   priority: 'LOW' | 'MEDIUM' | 'HIGH';
+  dueDate: Date | null;
   createdAt: Date;
 }
 

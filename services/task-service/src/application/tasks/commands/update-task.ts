@@ -9,9 +9,11 @@ import { normalizeTaskLabels } from './normalize-task-labels.js';
 
 export interface UpdateTaskInput {
   title?: string | null;
+  description?: string | null;
   labels?: string[] | null;
   status?: TaskStatus | null;
   priority?: TaskPriority | null;
+  dueDate?: Date | null;
 }
 
 export class UpdateTaskCommand {
@@ -41,6 +43,9 @@ export class UpdateTaskCommand {
       }
       task.title = input.title.trim();
     }
+    if (input.description !== undefined) {
+      task.description = input.description?.trim() || null;
+    }
     if (input.labels !== undefined) {
       task.labels = normalizeTaskLabels(input.labels);
     }
@@ -55,6 +60,15 @@ export class UpdateTaskCommand {
         throw new ApplicationError('Invalid task priority.', 'BAD_USER_INPUT');
       }
       task.priority = input.priority;
+    }
+    if (input.dueDate !== undefined) {
+      if (
+        input.dueDate !== null
+        && (!(input.dueDate instanceof Date) || Number.isNaN(input.dueDate.getTime()))
+      ) {
+        throw new ApplicationError('Invalid task due date.', 'BAD_USER_INPUT');
+      }
+      task.dueDate = input.dueDate;
     }
 
     return this.repository.update(task);

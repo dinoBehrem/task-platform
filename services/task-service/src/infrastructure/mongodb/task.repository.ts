@@ -42,9 +42,11 @@ export class MongoTaskRepository implements TaskRepository {
     _id: document._id,
     projectId: document.projectId,
     title: document.title,
+    description: document.description ?? null,
     labels: document.labels ?? [],
     status: document.status,
     priority: document.priority,
+    dueDate: document.dueDate ? new Date(document.dueDate) : null,
     createdAt: new Date(document.createdAt),
   });
 
@@ -52,9 +54,11 @@ export class MongoTaskRepository implements TaskRepository {
     _id: task._id,
     projectId: task.projectId,
     title: task.title,
+    description: task.description,
     labels: task.labels,
     status: task.status,
     priority: task.priority,
+    dueDate: task.dueDate,
     createdAt: task.createdAt,
   });
 }

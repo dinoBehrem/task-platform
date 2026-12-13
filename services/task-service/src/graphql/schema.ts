@@ -14,6 +14,9 @@ export const typeDefs = parse(/* GraphQL */ `
     """The task's title."""
     title: String!
 
+    """The task's optional description."""
+    description: String
+
     """Labels embedded with the task."""
     labels: [String!]!
 
@@ -22,6 +25,9 @@ export const typeDefs = parse(/* GraphQL */ `
 
     """The task's priority."""
     priority: TaskPriority!
+
+    """The task's optional due date."""
+    dueDate: DateTime
 
     """The time the task was created, represented as an ISO 8601 string."""
     createdAt: DateTime!
@@ -59,6 +65,9 @@ export const typeDefs = parse(/* GraphQL */ `
     """The task's title."""
     title: String!
 
+    """The task's optional description."""
+    description: String
+
     """Optional labels to store with the task."""
     labels: [String!]
 
@@ -67,12 +76,18 @@ export const typeDefs = parse(/* GraphQL */ `
 
     """The task's priority."""
     priority: TaskPriority!
+
+    """The task's optional due date."""
+    dueDate: DateTime
   }
 
   """Fields that can be changed on an existing task."""
   input UpdateTaskInput {
     """The replacement title for the task."""
     title: String
+
+    """The replacement description for the task; null clears it."""
+    description: String
 
     """Replacement labels for the task; an empty list clears them."""
     labels: [String!]
@@ -82,6 +97,9 @@ export const typeDefs = parse(/* GraphQL */ `
 
     """The replacement priority for the task."""
     priority: TaskPriority
+
+    """The replacement due date for the task; null clears it."""
+    dueDate: DateTime
   }
 
   """Queries for reading tasks."""

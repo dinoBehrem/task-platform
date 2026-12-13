@@ -17,9 +17,11 @@ const TASK_FIELDS = gql`
     id
     projectId
     title
+    description
     labels
     status
     priority
+    dueDate
     createdAt
   }
 `;

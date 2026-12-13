@@ -9,9 +9,11 @@ const task: Task = {
   id: 'task-1',
   projectId: 'project-1',
   title: 'Implement task page',
+  description: 'Add the task details',
   labels: ['frontend'],
   status: 'TODO',
   priority: 'HIGH',
+  dueDate: '2026-12-20T12:00:00Z',
   createdAt: '2026-12-11T17:00:00Z'
 };
 
@@ -61,9 +63,11 @@ describe('ProjectTasksComponent', () => {
     const component = fixture.componentInstance;
     component.taskForm.setValue({
       title: 'Implement task page',
+      description: 'Add the task details',
       labels: 'frontend, urgent',
       status: 'TODO',
-      priority: 'HIGH'
+      priority: 'HIGH',
+      dueDate: '2026-12-20T12:00'
     });
 
     component.createTask();
@@ -72,9 +76,11 @@ describe('ProjectTasksComponent', () => {
     expect(tasksApi.createTask).toHaveBeenCalledWith({
       projectId: 'project-1',
       title: 'Implement task page',
+      description: 'Add the task details',
       labels: ['frontend', 'urgent'],
       status: 'TODO',
-      priority: 'HIGH'
+      priority: 'HIGH',
+      dueDate: '2026-12-20T12:00'
     });
     expect(fixture.nativeElement.textContent).toContain('Implement task page');
   });

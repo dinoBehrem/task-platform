@@ -11,9 +11,11 @@ import { normalizeTaskLabels } from './normalize-task-labels.js';
 export interface CreateTaskInput {
   projectId: string;
   title: string;
+  description?: string | null;
   labels?: string[];
   status: TaskStatus;
   priority: TaskPriority;
+  dueDate?: Date | null;
 }
 
 export interface ProjectLookup {
@@ -39,6 +41,13 @@ export class CreateTaskCommand {
     if (!isTaskPriority(input.priority)) {
       throw new ApplicationError('Invalid task priority.', 'BAD_USER_INPUT');
     }
+    if (
+      input.dueDate !== undefined
+      && input.dueDate !== null
+      && (!(input.dueDate instanceof Date) || Number.isNaN(input.dueDate.getTime()))
+    ) {
+      throw new ApplicationError('Invalid task due date.', 'BAD_USER_INPUT');
+    }
     const labels = normalizeTaskLabels(input.labels ?? []);
 
     if (!await this.projects.exists(input.projectId)) {
@@ -52,9 +61,11 @@ export class CreateTaskCommand {
       _id: randomUUID(),
       projectId: input.projectId,
       title: input.title.trim(),
+      description: input.description?.trim() || null,
       labels,
       status: input.status,
       priority: input.priority,
+      dueDate: input.dueDate ?? null,
       createdAt: new Date(),
     });
   }

@@ -5,9 +5,11 @@ type Task {
   id: ID!
   projectId: ID!
   title: String!
+  description: String
   labels: [String!]!
   status: TaskStatus!
   priority: TaskPriority!
+  dueDate: DateTime
   createdAt: DateTime!
 }
 
@@ -26,16 +28,20 @@ enum TaskPriority {
 input CreateTaskInput {
   projectId: ID!
   title: String!
+  description: String
   labels: [String!]
   status: TaskStatus!
   priority: TaskPriority!
+  dueDate: DateTime
 }
 
 input UpdateTaskInput {
   title: String
+  description: String
   labels: [String!]
   status: TaskStatus
   priority: TaskPriority
+  dueDate: DateTime
 }
 
 type Query {

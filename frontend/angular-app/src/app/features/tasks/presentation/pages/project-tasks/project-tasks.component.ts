@@ -6,7 +6,9 @@ import { Task, TaskPriority, TaskStatus } from '../../../domain/models/task.mode
 import { TasksApiService } from '../../../infrastructure/api/tasks-api.service';
 
 type TaskTableRow = Task & {
+  descriptionText: string;
   labelsText: string;
+  dueDateText: string;
   createdAtText: string;
 };
 
@@ -27,15 +29,21 @@ export class ProjectTasksComponent implements OnInit {
   readonly tableRows = computed<TaskTableRow[]>(() =>
     this.tasks().map(task => ({
       ...task,
+      descriptionText: task.description || '-',
       labelsText: task.labels.join(', ') || '-',
+      dueDateText: task.dueDate
+        ? new Date(task.dueDate).toLocaleDateString()
+        : '-',
       createdAtText: new Date(task.createdAt).toLocaleString()
     }))
   );
   readonly columns: DataTableColumn<TaskTableRow>[] = [
     { key: 'title', label: 'Title' },
+    { key: 'descriptionText', label: 'Description' },
     { key: 'status', label: 'Status' },
     { key: 'priority', label: 'Priority' },
     { key: 'labelsText', label: 'Labels' },
+    { key: 'dueDateText', label: 'Due date' },
     { key: 'createdAtText', label: 'Created' }
   ];
   readonly loading = signal(true);
@@ -44,9 +52,11 @@ export class ProjectTasksComponent implements OnInit {
   readonly formError = signal<string | null>(null);
   readonly taskForm = this.formBuilder.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
+    description: [''],
     labels: [''],
     status: 'TODO' as TaskStatus,
-    priority: 'MEDIUM' as TaskPriority
+    priority: 'MEDIUM' as TaskPriority,
+    dueDate: ''
   });
 
   ngOnInit(): void {
@@ -92,17 +102,21 @@ export class ProjectTasksComponent implements OnInit {
     this.tasksApi.createTask({
       projectId: this.projectId,
       title: value.title,
+      description: value.description || null,
       labels,
       status: value.status,
-      priority: value.priority
+      priority: value.priority,
+      dueDate: value.dueDate || null
     }).subscribe({
       next: task => {
         this.tasks.update(tasks => [task, ...tasks]);
         this.taskForm.reset({
           title: '',
+          description: '',
           labels: '',
           status: 'TODO',
-          priority: 'MEDIUM'
+          priority: 'MEDIUM',
+          dueDate: ''
         });
         this.submitting.set(false);
       },

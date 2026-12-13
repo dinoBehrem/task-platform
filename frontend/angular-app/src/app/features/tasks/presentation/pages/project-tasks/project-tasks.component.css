@@ -33,7 +33,8 @@ form h2 {
 }
 
 .form-field input,
-.form-field select {
+.form-field select,
+.form-field textarea {
   width: 100%;
   padding: 0.55rem;
   font: inherit;
