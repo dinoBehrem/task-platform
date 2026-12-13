@@ -5,6 +5,8 @@ import { map } from 'rxjs/operators';
 import {
   CreateTaskInput,
   Task,
+  TaskFilters,
+  TaskSort,
   UpdateTaskInput
 } from '../../domain/models/task.model';
 
@@ -39,8 +41,12 @@ const TASK_FIELDS = gql`
 `;
 
 const GET_TASKS = gql`
-  query GetTasks($projectId: ID!) {
-    tasks(projectId: $projectId) {
+  query GetTasks(
+    $projectId: ID!
+    $filters: TaskFilters
+    $sort: TaskSort
+  ) {
+    tasks(projectId: $projectId, filters: $filters, sort: $sort) {
       ...TaskFields
     }
   }
@@ -75,11 +81,19 @@ const DELETE_TASK = gql`
 export class TasksApiService {
   private readonly apollo = inject(Apollo);
 
-  getTasks(projectId: string): Observable<Task[]> {
+  getTasks(
+    projectId: string,
+    filters?: TaskFilters,
+    sort?: TaskSort,
+  ): Observable<Task[]> {
     return this.apollo
-      .query<TasksData, { projectId: string }>({
+      .query<TasksData, {
+        projectId: string;
+        filters?: TaskFilters;
+        sort?: TaskSort;
+      }>({
         query: GET_TASKS,
-        variables: { projectId },
+        variables: { projectId, filters, sort },
         fetchPolicy: 'network-only'
       })
       .pipe(map(result => {

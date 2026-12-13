@@ -25,6 +25,28 @@ enum TaskPriority {
   HIGH
 }
 
+input TaskFilters {
+  status: TaskStatus
+  priority: TaskPriority
+  label: String
+}
+
+enum TaskSortField {
+  DUE_DATE
+  PRIORITY
+  CREATED_AT
+}
+
+enum TaskSortDirection {
+  ASC
+  DESC
+}
+
+input TaskSort {
+  field: TaskSortField!
+  direction: TaskSortDirection! = ASC
+}
+
 input CreateTaskInput {
   projectId: ID!
   title: String!
@@ -45,7 +67,7 @@ input UpdateTaskInput {
 }
 
 type Query {
-  tasks(projectId: ID!): [Task!]!
+  tasks(projectId: ID!, filters: TaskFilters, sort: TaskSort): [Task!]!
   task(id: ID!): Task
 }
 

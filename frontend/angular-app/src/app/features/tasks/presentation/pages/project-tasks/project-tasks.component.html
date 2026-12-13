@@ -80,6 +80,58 @@
     </button>
   </form>
 
+  <form [formGroup]="filterForm" (ngSubmit)="loadTasks()" novalidate>
+    <h2>Filter and sort tasks</h2>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="filter-status">Status</label>
+        <select id="filter-status" formControlName="status">
+          <option value="">Any status</option>
+          <option value="TODO">To do</option>
+          <option value="IN_PROGRESS">In progress</option>
+          <option value="DONE">Done</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="filter-priority">Priority</label>
+        <select id="filter-priority" formControlName="priority">
+          <option value="">Any priority</option>
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-label">Label</label>
+      <input id="filter-label" formControlName="label" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="sort-field">Sort by</label>
+        <select id="sort-field" formControlName="sortField">
+          <option value="DUE_DATE">Due date</option>
+          <option value="PRIORITY">Priority</option>
+          <option value="CREATED_AT">Creation time</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="sort-direction">Direction</label>
+        <select id="sort-direction" formControlName="sortDirection">
+          <option value="ASC">Ascending</option>
+          <option value="DESC">Descending</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit">Apply</button>
+  </form>
+
   @if (error()) {
     <p role="alert">{{ error() }}</p>
   } @else {

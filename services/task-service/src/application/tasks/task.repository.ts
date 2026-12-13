@@ -1,7 +1,27 @@
 import type { Task } from '../../domain/tasks/task.js';
+import type { TaskPriority } from '../../domain/tasks/task-priority.js';
+import type { TaskStatus } from '../../domain/tasks/task-status.js';
+
+export interface TaskFilters {
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  label?: string;
+}
+
+export type TaskSortField = 'DUE_DATE' | 'PRIORITY' | 'CREATED_AT';
+export type TaskSortDirection = 'ASC' | 'DESC';
+
+export interface TaskSort {
+  field: TaskSortField;
+  direction: TaskSortDirection;
+}
 
 export interface TaskRepository {
-  findByProject(projectId: string): Promise<Task[]>;
+  findByProject(
+    projectId: string,
+    filters?: TaskFilters,
+    sort?: TaskSort,
+  ): Promise<Task[]>;
   findById(id: string): Promise<Task | null>;
   create(task: Task): Promise<Task>;
   update(task: Task): Promise<Task>;

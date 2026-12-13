@@ -1,6 +1,10 @@
 import type { Db } from 'mongodb';
 import type { Task } from '../../domain/tasks/task.js';
-import type { TaskRepository } from '../../application/tasks/task.repository.js';
+import type {
+  TaskFilters,
+  TaskRepository,
+  TaskSort,
+} from '../../application/tasks/task.repository.js';
 import type { TaskDocument, TasksCollection } from './collections.js';
 
 export class MongoTaskRepository implements TaskRepository {
@@ -10,9 +14,25 @@ export class MongoTaskRepository implements TaskRepository {
     this.collection = db.collection<TaskDocument>('tasks');
   }
 
-  async findByProject(projectId: string): Promise<Task[]> {
-    const documents = await this.collection.find({ projectId }).toArray();
-    return documents.map(this.toDomain);
+  async findByProject(
+    projectId: string,
+    filters?: TaskFilters,
+    sort?: TaskSort,
+  ): Promise<Task[]> {
+    const query = {
+      projectId,
+      ...(filters?.status ? { status: filters.status } : {}),
+      ...(filters?.priority ? { priority: filters.priority } : {}),
+      ...(filters?.label ? { labels: filters.label } : {}),
+    };
+    const documents = await this.collection.find(query).toArray();
+    const tasks = documents.map(this.toDomain);
+
+    if (sort) {
+      tasks.sort(this.createComparator(sort));
+    }
+
+    return tasks;
   }
 
   async findById(id: string): Promise<Task | null> {
@@ -61,4 +81,37 @@ export class MongoTaskRepository implements TaskRepository {
     dueDate: task.dueDate,
     createdAt: task.createdAt,
   });
+
+  private readonly createComparator = (sort: TaskSort) => {
+    const direction = sort.direction === 'ASC' ? 1 : -1;
+    const priorityRank = { LOW: 0, MEDIUM: 1, HIGH: 2 };
+
+    return (left: Task, right: Task): number => {
+      if (sort.field === 'PRIORITY') {
+        return (
+          (priorityRank[left.priority] - priorityRank[right.priority])
+          * direction
+        );
+      }
+
+      const leftValue = sort.field === 'DUE_DATE'
+        ? left.dueDate?.getTime()
+        : left.createdAt.getTime();
+      const rightValue = sort.field === 'DUE_DATE'
+        ? right.dueDate?.getTime()
+        : right.createdAt.getTime();
+
+      if (leftValue === undefined && rightValue === undefined) {
+        return 0;
+      }
+      if (leftValue === undefined) {
+        return 1;
+      }
+      if (rightValue === undefined) {
+        return -1;
+      }
+
+      return (leftValue - rightValue) * direction;
+    };
+  };
 }

@@ -37,8 +37,48 @@ describe('ProjectTasksComponent', () => {
     const fixture = TestBed.createComponent(ProjectTasksComponent);
     fixture.detectChanges();
 
-    expect(tasksApi.getTasks).toHaveBeenCalledWith('project-1');
+    expect(tasksApi.getTasks).toHaveBeenCalledWith(
+      'project-1',
+      {},
+      { field: 'CREATED_AT', direction: 'DESC' }
+    );
     expect(fixture.nativeElement.textContent).toContain('Implement task page');
+  });
+
+  it('loads tasks with filters and sorting', () => {
+    const tasksApi = {
+      getTasks: jasmine.createSpy().and.returnValue(of([]))
+    };
+
+    TestBed.configureTestingModule({
+      imports: [ProjectTasksComponent],
+      providers: [
+        { provide: TasksApiService, useValue: tasksApi },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: { get: () => 'project-1' } } }
+        }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(ProjectTasksComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.filterForm.setValue({
+      status: 'IN_PROGRESS',
+      priority: 'HIGH',
+      label: ' frontend ',
+      sortField: 'DUE_DATE',
+      sortDirection: 'ASC'
+    });
+
+    component.loadTasks();
+
+    expect(tasksApi.getTasks).toHaveBeenCalledWith(
+      'project-1',
+      { status: 'IN_PROGRESS', priority: 'HIGH', label: 'frontend' },
+      { field: 'DUE_DATE', direction: 'ASC' }
+    );
   });
 
   it('creates a task with parsed labels and refreshes the list', () => {

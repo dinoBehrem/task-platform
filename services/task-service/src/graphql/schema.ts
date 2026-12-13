@@ -57,6 +57,37 @@ export const typeDefs = parse(/* GraphQL */ `
     HIGH
   }
 
+  """Filters applied when listing tasks."""
+  input TaskFilters {
+    """Only include tasks with this status."""
+    status: TaskStatus
+
+    """Only include tasks with this priority."""
+    priority: TaskPriority
+
+    """Only include tasks containing this label."""
+    label: String
+  }
+
+  """Fields that tasks can be sorted by."""
+  enum TaskSortField {
+    DUE_DATE
+    PRIORITY
+    CREATED_AT
+  }
+
+  """Directions used when sorting tasks."""
+  enum TaskSortDirection {
+    ASC
+    DESC
+  }
+
+  """Sorting options for task lists."""
+  input TaskSort {
+    field: TaskSortField!
+    direction: TaskSortDirection! = ASC
+  }
+
   """Fields required to create a task."""
   input CreateTaskInput {
     """The identifier of the project this task belongs to."""
@@ -105,7 +136,11 @@ export const typeDefs = parse(/* GraphQL */ `
   """Queries for reading tasks."""
   type Query {
     """Returns the tasks belonging to a project."""
-    tasks(projectId: ID!): [Task!]!
+    tasks(
+      projectId: ID!,
+      filters: TaskFilters,
+      sort: TaskSort
+    ): [Task!]!
 
     """Returns a task by its identifier, or null if it does not exist."""
     task(id: ID!): Task

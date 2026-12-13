@@ -31,3 +31,17 @@ export interface UpdateTaskInput {
   priority?: TaskPriority;
   dueDate?: string | null;
 }
+
+export interface TaskFilters {
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  label?: string;
+}
+
+export type TaskSortField = 'DUE_DATE' | 'PRIORITY' | 'CREATED_AT';
+export type TaskSortDirection = 'ASC' | 'DESC';
+
+export interface TaskSort {
+  field: TaskSortField;
+  direction: TaskSortDirection;
+}

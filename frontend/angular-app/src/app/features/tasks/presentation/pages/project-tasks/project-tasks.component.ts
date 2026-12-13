@@ -2,7 +2,13 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DataTableColumn, DataTableComponent } from '../../../../../shared/components/data-table/data-table.component';
-import { Task, TaskPriority, TaskStatus } from '../../../domain/models/task.model';
+import {
+  Task,
+  TaskPriority,
+  TaskSortDirection,
+  TaskSortField,
+  TaskStatus
+} from '../../../domain/models/task.model';
 import { TasksApiService } from '../../../infrastructure/api/tasks-api.service';
 
 type TaskTableRow = Task & {
@@ -58,6 +64,13 @@ export class ProjectTasksComponent implements OnInit {
     priority: 'MEDIUM' as TaskPriority,
     dueDate: ''
   });
+  readonly filterForm = this.formBuilder.nonNullable.group({
+    status: '' as TaskStatus | '',
+    priority: '' as TaskPriority | '',
+    label: '',
+    sortField: 'CREATED_AT' as TaskSortField,
+    sortDirection: 'DESC' as TaskSortDirection
+  });
 
   ngOnInit(): void {
     if (!this.projectId) {
@@ -73,7 +86,19 @@ export class ProjectTasksComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
-    this.tasksApi.getTasks(this.projectId).subscribe({
+    const filters = this.filterForm.getRawValue();
+    this.tasksApi.getTasks(
+      this.projectId,
+      {
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.priority ? { priority: filters.priority } : {}),
+        ...(filters.label.trim() ? { label: filters.label.trim() } : {})
+      },
+      {
+        field: filters.sortField,
+        direction: filters.sortDirection
+      }
+    ).subscribe({
       next: tasks => {
         this.tasks.set(tasks);
         this.loading.set(false);
