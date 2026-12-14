@@ -2,7 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { Apollo, gql } from 'apollo-angular';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { CreateTaskInput, Task } from '../../domain/models/task.model';
+import {
+  CreateTaskInput,
+  Task,
+  TaskFilters,
+  TaskSort,
+  UpdateTaskInput
+} from '../../domain/models/task.model';
 
 interface TasksData {
   tasks: Task[];
@@ -12,21 +18,35 @@ interface CreateTaskData {
   createTask: Task;
 }
 
+interface UpdateTaskData {
+  updateTask: Task | null;
+}
+
+interface DeleteTaskData {
+  deleteTask: boolean;
+}
+
 const TASK_FIELDS = gql`
   fragment TaskFields on Task {
     id
     projectId
     title
+    description
     labels
     status
     priority
+    dueDate
     createdAt
   }
 `;
 
 const GET_TASKS = gql`
-  query GetTasks($projectId: ID!) {
-    tasks(projectId: $projectId) {
+  query GetTasks(
+    $projectId: ID!
+    $filters: TaskFilters
+    $sort: TaskSort
+  ) {
+    tasks(projectId: $projectId, filters: $filters, sort: $sort) {
       ...TaskFields
     }
   }
@@ -42,15 +62,38 @@ const CREATE_TASK = gql`
   ${TASK_FIELDS}
 `;
 
+const UPDATE_TASK = gql`
+  mutation UpdateTask($id: ID!, $input: UpdateTaskInput!) {
+    updateTask(id: $id, input: $input) {
+      ...TaskFields
+    }
+  }
+  ${TASK_FIELDS}
+`;
+
+const DELETE_TASK = gql`
+  mutation DeleteTask($id: ID!) {
+    deleteTask(id: $id)
+  }
+`;
+
 @Injectable({ providedIn: 'root' })
 export class TasksApiService {
   private readonly apollo = inject(Apollo);
 
-  getTasks(projectId: string): Observable<Task[]> {
+  getTasks(
+    projectId: string,
+    filters?: TaskFilters,
+    sort?: TaskSort,
+  ): Observable<Task[]> {
     return this.apollo
-      .query<TasksData, { projectId: string }>({
+      .query<TasksData, {
+        projectId: string;
+        filters?: TaskFilters;
+        sort?: TaskSort;
+      }>({
         query: GET_TASKS,
-        variables: { projectId },
+        variables: { projectId, filters, sort },
         fetchPolicy: 'network-only'
       })
       .pipe(map(result => {
@@ -74,6 +117,36 @@ export class TasksApiService {
         }
 
         return result.data.createTask;
+      }));
+  }
+
+  updateTask(id: string, input: UpdateTaskInput): Observable<Task | null> {
+    return this.apollo
+      .mutate<UpdateTaskData, { id: string; input: UpdateTaskInput }>({
+        mutation: UPDATE_TASK,
+        variables: { id, input }
+      })
+      .pipe(map(result => {
+        if (!result.data) {
+          throw new Error('The task service returned no update result.');
+        }
+
+        return result.data.updateTask;
+      }));
+  }
+
+  deleteTask(id: string): Observable<boolean> {
+    return this.apollo
+      .mutate<DeleteTaskData, { id: string }>({
+        mutation: DELETE_TASK,
+        variables: { id }
+      })
+      .pipe(map(result => {
+        if (!result.data) {
+          throw new Error('The task service returned no delete result.');
+        }
+
+        return result.data.deleteTask;
       }));
   }
 }

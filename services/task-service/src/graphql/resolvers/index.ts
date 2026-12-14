@@ -5,6 +5,10 @@ import { dateTimeScalar } from '../scalars/date-time.scalar.js';
 import type { CreateTaskInput } from '../../application/tasks/commands/create-task.js';
 import type { UpdateTaskInput } from '../../application/tasks/commands/update-task.js';
 import type { Task } from '../../domain/tasks/task.js';
+import type {
+  TaskFilters,
+  TaskSort,
+} from '../../application/tasks/task.repository.js';
 
 function toGraphQLError(error: unknown): never {
   if (error instanceof ApplicationError) {
@@ -23,9 +27,22 @@ export const resolvers = {
   Query: {
     tasks: (
       _parent: unknown,
+      {
+        projectId,
+        filters,
+        sort,
+      }: {
+        projectId: string;
+        filters?: TaskFilters;
+        sort?: TaskSort;
+      },
+      context: TaskContext,
+    ) => context.getTasks.execute(projectId, filters, sort),
+    taskCountsByStatus: (
+      _parent: unknown,
       { projectId }: { projectId: string },
       context: TaskContext,
-    ) => context.getTasks.execute(projectId),
+    ) => context.getTaskStatusCounts.execute(projectId),
     task: (
       _parent: unknown,
       { id }: { id: string },

@@ -14,6 +14,9 @@ export const typeDefs = parse(/* GraphQL */ `
     """The task's title."""
     title: String!
 
+    """The task's optional description."""
+    description: String
+
     """Labels embedded with the task."""
     labels: [String!]!
 
@@ -23,8 +26,17 @@ export const typeDefs = parse(/* GraphQL */ `
     """The task's priority."""
     priority: TaskPriority!
 
+    """The task's optional due date."""
+    dueDate: DateTime
+
     """The time the task was created, represented as an ISO 8601 string."""
     createdAt: DateTime!
+  }
+
+  """The number of tasks in a project with a given status."""
+  type TaskStatusCount {
+    status: TaskStatus!
+    count: Int!
   }
 
   """The lifecycle status of a task."""
@@ -51,6 +63,37 @@ export const typeDefs = parse(/* GraphQL */ `
     HIGH
   }
 
+  """Filters applied when listing tasks."""
+  input TaskFilters {
+    """Only include tasks with this status."""
+    status: TaskStatus
+
+    """Only include tasks with this priority."""
+    priority: TaskPriority
+
+    """Only include tasks containing this label."""
+    label: String
+  }
+
+  """Fields that tasks can be sorted by."""
+  enum TaskSortField {
+    DUE_DATE
+    PRIORITY
+    CREATED_AT
+  }
+
+  """Directions used when sorting tasks."""
+  enum TaskSortDirection {
+    ASC
+    DESC
+  }
+
+  """Sorting options for task lists."""
+  input TaskSort {
+    field: TaskSortField!
+    direction: TaskSortDirection! = ASC
+  }
+
   """Fields required to create a task."""
   input CreateTaskInput {
     """The identifier of the project this task belongs to."""
@@ -58,6 +101,9 @@ export const typeDefs = parse(/* GraphQL */ `
 
     """The task's title."""
     title: String!
+
+    """The task's optional description."""
+    description: String
 
     """Optional labels to store with the task."""
     labels: [String!]
@@ -67,12 +113,18 @@ export const typeDefs = parse(/* GraphQL */ `
 
     """The task's priority."""
     priority: TaskPriority!
+
+    """The task's optional due date."""
+    dueDate: DateTime
   }
 
   """Fields that can be changed on an existing task."""
   input UpdateTaskInput {
     """The replacement title for the task."""
     title: String
+
+    """The replacement description for the task; null clears it."""
+    description: String
 
     """Replacement labels for the task; an empty list clears them."""
     labels: [String!]
@@ -82,12 +134,22 @@ export const typeDefs = parse(/* GraphQL */ `
 
     """The replacement priority for the task."""
     priority: TaskPriority
+
+    """The replacement due date for the task; null clears it."""
+    dueDate: DateTime
   }
 
   """Queries for reading tasks."""
   type Query {
     """Returns the tasks belonging to a project."""
-    tasks(projectId: ID!): [Task!]!
+    tasks(
+      projectId: ID!,
+      filters: TaskFilters,
+      sort: TaskSort
+    ): [Task!]!
+
+    """Returns the number of tasks in a project for each status."""
+    taskCountsByStatus(projectId: ID!): [TaskStatusCount!]!
 
     """Returns a task by its identifier, or null if it does not exist."""
     task(id: ID!): Task

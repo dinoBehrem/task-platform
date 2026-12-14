@@ -5,10 +5,17 @@ type Task {
   id: ID!
   projectId: ID!
   title: String!
+  description: String
   labels: [String!]!
   status: TaskStatus!
   priority: TaskPriority!
+  dueDate: DateTime
   createdAt: DateTime!
+}
+
+type TaskStatusCount {
+  status: TaskStatus!
+  count: Int!
 }
 
 enum TaskStatus {
@@ -23,23 +30,50 @@ enum TaskPriority {
   HIGH
 }
 
+input TaskFilters {
+  status: TaskStatus
+  priority: TaskPriority
+  label: String
+}
+
+enum TaskSortField {
+  DUE_DATE
+  PRIORITY
+  CREATED_AT
+}
+
+enum TaskSortDirection {
+  ASC
+  DESC
+}
+
+input TaskSort {
+  field: TaskSortField!
+  direction: TaskSortDirection! = ASC
+}
+
 input CreateTaskInput {
   projectId: ID!
   title: String!
+  description: String
   labels: [String!]
   status: TaskStatus!
   priority: TaskPriority!
+  dueDate: DateTime
 }
 
 input UpdateTaskInput {
   title: String
+  description: String
   labels: [String!]
   status: TaskStatus
   priority: TaskPriority
+  dueDate: DateTime
 }
 
 type Query {
-  tasks(projectId: ID!): [Task!]!
+  tasks(projectId: ID!, filters: TaskFilters, sort: TaskSort): [Task!]!
+  taskCountsByStatus(projectId: ID!): [TaskStatusCount!]!
   task(id: ID!): Task
 }
 

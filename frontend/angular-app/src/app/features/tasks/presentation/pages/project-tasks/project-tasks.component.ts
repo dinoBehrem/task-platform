@@ -2,11 +2,19 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DataTableColumn, DataTableComponent } from '../../../../../shared/components/data-table/data-table.component';
-import { Task, TaskPriority, TaskStatus } from '../../../domain/models/task.model';
+import {
+  Task,
+  TaskPriority,
+  TaskSortDirection,
+  TaskSortField,
+  TaskStatus
+} from '../../../domain/models/task.model';
 import { TasksApiService } from '../../../infrastructure/api/tasks-api.service';
 
 type TaskTableRow = Task & {
+  descriptionText: string;
   labelsText: string;
+  dueDateText: string;
   createdAtText: string;
 };
 
@@ -27,15 +35,21 @@ export class ProjectTasksComponent implements OnInit {
   readonly tableRows = computed<TaskTableRow[]>(() =>
     this.tasks().map(task => ({
       ...task,
+      descriptionText: task.description || '-',
       labelsText: task.labels.join(', ') || '-',
+      dueDateText: task.dueDate
+        ? new Date(task.dueDate).toLocaleDateString()
+        : '-',
       createdAtText: new Date(task.createdAt).toLocaleString()
     }))
   );
   readonly columns: DataTableColumn<TaskTableRow>[] = [
     { key: 'title', label: 'Title' },
+    { key: 'descriptionText', label: 'Description' },
     { key: 'status', label: 'Status' },
     { key: 'priority', label: 'Priority' },
     { key: 'labelsText', label: 'Labels' },
+    { key: 'dueDateText', label: 'Due date' },
     { key: 'createdAtText', label: 'Created' }
   ];
   readonly loading = signal(true);
@@ -44,9 +58,18 @@ export class ProjectTasksComponent implements OnInit {
   readonly formError = signal<string | null>(null);
   readonly taskForm = this.formBuilder.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
+    description: [''],
     labels: [''],
     status: 'TODO' as TaskStatus,
-    priority: 'MEDIUM' as TaskPriority
+    priority: 'MEDIUM' as TaskPriority,
+    dueDate: ''
+  });
+  readonly filterForm = this.formBuilder.nonNullable.group({
+    status: '' as TaskStatus | '',
+    priority: '' as TaskPriority | '',
+    label: '',
+    sortField: 'CREATED_AT' as TaskSortField,
+    sortDirection: 'DESC' as TaskSortDirection
   });
 
   ngOnInit(): void {
@@ -63,7 +86,19 @@ export class ProjectTasksComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
-    this.tasksApi.getTasks(this.projectId).subscribe({
+    const filters = this.filterForm.getRawValue();
+    this.tasksApi.getTasks(
+      this.projectId,
+      {
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.priority ? { priority: filters.priority } : {}),
+        ...(filters.label.trim() ? { label: filters.label.trim() } : {})
+      },
+      {
+        field: filters.sortField,
+        direction: filters.sortDirection
+      }
+    ).subscribe({
       next: tasks => {
         this.tasks.set(tasks);
         this.loading.set(false);
@@ -92,17 +127,21 @@ export class ProjectTasksComponent implements OnInit {
     this.tasksApi.createTask({
       projectId: this.projectId,
       title: value.title,
+      description: value.description || null,
       labels,
       status: value.status,
-      priority: value.priority
+      priority: value.priority,
+      dueDate: value.dueDate || null
     }).subscribe({
       next: task => {
         this.tasks.update(tasks => [task, ...tasks]);
         this.taskForm.reset({
           title: '',
+          description: '',
           labels: '',
           status: 'TODO',
-          priority: 'MEDIUM'
+          priority: 'MEDIUM',
+          dueDate: ''
         });
         this.submitting.set(false);
       },

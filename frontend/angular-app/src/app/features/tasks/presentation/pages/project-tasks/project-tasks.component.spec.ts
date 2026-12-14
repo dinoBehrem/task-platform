@@ -9,9 +9,11 @@ const task: Task = {
   id: 'task-1',
   projectId: 'project-1',
   title: 'Implement task page',
+  description: 'Add the task details',
   labels: ['frontend'],
   status: 'TODO',
   priority: 'HIGH',
+  dueDate: '2026-12-20T12:00:00Z',
   createdAt: '2026-12-11T17:00:00Z'
 };
 
@@ -35,8 +37,48 @@ describe('ProjectTasksComponent', () => {
     const fixture = TestBed.createComponent(ProjectTasksComponent);
     fixture.detectChanges();
 
-    expect(tasksApi.getTasks).toHaveBeenCalledWith('project-1');
+    expect(tasksApi.getTasks).toHaveBeenCalledWith(
+      'project-1',
+      {},
+      { field: 'CREATED_AT', direction: 'DESC' }
+    );
     expect(fixture.nativeElement.textContent).toContain('Implement task page');
+  });
+
+  it('loads tasks with filters and sorting', () => {
+    const tasksApi = {
+      getTasks: jasmine.createSpy().and.returnValue(of([]))
+    };
+
+    TestBed.configureTestingModule({
+      imports: [ProjectTasksComponent],
+      providers: [
+        { provide: TasksApiService, useValue: tasksApi },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: { get: () => 'project-1' } } }
+        }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(ProjectTasksComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.filterForm.setValue({
+      status: 'IN_PROGRESS',
+      priority: 'HIGH',
+      label: ' frontend ',
+      sortField: 'DUE_DATE',
+      sortDirection: 'ASC'
+    });
+
+    component.loadTasks();
+
+    expect(tasksApi.getTasks).toHaveBeenCalledWith(
+      'project-1',
+      { status: 'IN_PROGRESS', priority: 'HIGH', label: 'frontend' },
+      { field: 'DUE_DATE', direction: 'ASC' }
+    );
   });
 
   it('creates a task with parsed labels and refreshes the list', () => {
@@ -61,9 +103,11 @@ describe('ProjectTasksComponent', () => {
     const component = fixture.componentInstance;
     component.taskForm.setValue({
       title: 'Implement task page',
+      description: 'Add the task details',
       labels: 'frontend, urgent',
       status: 'TODO',
-      priority: 'HIGH'
+      priority: 'HIGH',
+      dueDate: '2026-12-20T12:00'
     });
 
     component.createTask();
@@ -72,9 +116,11 @@ describe('ProjectTasksComponent', () => {
     expect(tasksApi.createTask).toHaveBeenCalledWith({
       projectId: 'project-1',
       title: 'Implement task page',
+      description: 'Add the task details',
       labels: ['frontend', 'urgent'],
       status: 'TODO',
-      priority: 'HIGH'
+      priority: 'HIGH',
+      dueDate: '2026-12-20T12:00'
     });
     expect(fixture.nativeElement.textContent).toContain('Implement task page');
   });
