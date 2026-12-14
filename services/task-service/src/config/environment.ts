@@ -9,5 +9,5 @@ export const environment: Environment = {
   mongoUri: process.env.MONGODB_URI
     ?? 'mongodb://task-platform-root:d075d5e7a3f241b19ca7ca5691258e7f4a79eadb65d148b0@localhost:27017/taskplatform?authSource=admin',
   projectServiceUrl: process.env.PROJECT_SERVICE_URL
-    ?? 'http://localhost:8081',
+    ?? 'http://localhost:8080',
 };
