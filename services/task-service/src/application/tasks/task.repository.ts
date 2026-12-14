@@ -16,12 +16,18 @@ export interface TaskSort {
   direction: TaskSortDirection;
 }
 
+export interface TaskStatusCount {
+  status: TaskStatus;
+  count: number;
+}
+
 export interface TaskRepository {
   findByProject(
     projectId: string,
     filters?: TaskFilters,
     sort?: TaskSort,
   ): Promise<Task[]>;
+  countByStatusForProject(projectId: string): Promise<TaskStatusCount[]>;
   findById(id: string): Promise<Task | null>;
   create(task: Task): Promise<Task>;
   update(task: Task): Promise<Task>;

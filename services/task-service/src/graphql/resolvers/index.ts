@@ -38,6 +38,11 @@ export const resolvers = {
       },
       context: TaskContext,
     ) => context.getTasks.execute(projectId, filters, sort),
+    taskCountsByStatus: (
+      _parent: unknown,
+      { projectId }: { projectId: string },
+      context: TaskContext,
+    ) => context.getTaskStatusCounts.execute(projectId),
     task: (
       _parent: unknown,
       { id }: { id: string },

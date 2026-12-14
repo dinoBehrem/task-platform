@@ -13,6 +13,11 @@ type Task {
   createdAt: DateTime!
 }
 
+type TaskStatusCount {
+  status: TaskStatus!
+  count: Int!
+}
+
 enum TaskStatus {
   TODO
   IN_PROGRESS
@@ -68,6 +73,7 @@ input UpdateTaskInput {
 
 type Query {
   tasks(projectId: ID!, filters: TaskFilters, sort: TaskSort): [Task!]!
+  taskCountsByStatus(projectId: ID!): [TaskStatusCount!]!
   task(id: ID!): Task
 }
 

@@ -4,7 +4,9 @@ import type {
   TaskFilters,
   TaskRepository,
   TaskSort,
+  TaskStatusCount,
 } from '../../application/tasks/task.repository.js';
+import type { TaskStatus } from '../../domain/tasks/task-status.js';
 import type { TaskDocument, TasksCollection } from './collections.js';
 
 export class MongoTaskRepository implements TaskRepository {
@@ -33,6 +35,13 @@ export class MongoTaskRepository implements TaskRepository {
     }
 
     return tasks;
+  }
+
+  countByStatusForProject(projectId: string): Promise<TaskStatusCount[]> {
+    return this.collection.aggregate<{ _id: TaskStatus; count: number }>([
+      { $match: { projectId } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]).map(({ _id, count }) => ({ status: _id, count })).toArray();
   }
 
   async findById(id: string): Promise<Task | null> {

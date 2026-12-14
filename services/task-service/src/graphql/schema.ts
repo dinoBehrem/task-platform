@@ -33,6 +33,12 @@ export const typeDefs = parse(/* GraphQL */ `
     createdAt: DateTime!
   }
 
+  """The number of tasks in a project with a given status."""
+  type TaskStatusCount {
+    status: TaskStatus!
+    count: Int!
+  }
+
   """The lifecycle status of a task."""
   enum TaskStatus {
     """The task has not been started."""
@@ -141,6 +147,9 @@ export const typeDefs = parse(/* GraphQL */ `
       filters: TaskFilters,
       sort: TaskSort
     ): [Task!]!
+
+    """Returns the number of tasks in a project for each status."""
+    taskCountsByStatus(projectId: ID!): [TaskStatusCount!]!
 
     """Returns a task by its identifier, or null if it does not exist."""
     task(id: ID!): Task
