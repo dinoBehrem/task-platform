@@ -19,6 +19,8 @@
           <p>Title is required.</p>
         } @else if (taskForm.controls.title.hasError('maxlength') && taskForm.controls.title.touched) {
           <p>Title must be 200 characters or fewer.</p>
+        } @else if (taskForm.controls.title.hasError('server') && taskForm.controls.title.touched) {
+          <p>{{ taskForm.controls.title.getError('server') }}</p>
         }
       </div>
     </div>
@@ -28,8 +30,18 @@
       <textarea
         id="task-description"
         formControlName="description"
+        maxlength="1000"
+        [attr.aria-invalid]="taskForm.controls.description.invalid && taskForm.controls.description.touched"
+        aria-describedby="task-description-error"
         rows="3"
       ></textarea>
+      <div id="task-description-error" class="field-error" aria-live="polite">
+        @if (taskForm.controls.description.hasError('maxlength') && taskForm.controls.description.touched) {
+          <p>Description must be 1,000 characters or fewer.</p>
+        } @else if (taskForm.controls.description.hasError('server') && taskForm.controls.description.touched) {
+          <p>{{ taskForm.controls.description.getError('server') }}</p>
+        }
+      </div>
     </div>
 
     <div class="form-field">
@@ -40,25 +52,48 @@
         placeholder="frontend, urgent"
       />
       <p class="field-help">Separate labels with commas.</p>
+      @if (taskForm.controls.labels.hasError('server') && taskForm.controls.labels.touched) {
+        <p class="field-error">{{ taskForm.controls.labels.getError('server') }}</p>
+      }
     </div>
 
     <div class="form-row">
       <div class="form-field">
         <label for="task-status">Status</label>
-        <select id="task-status" formControlName="status">
+        <select
+          id="task-status"
+          formControlName="status"
+          [attr.aria-invalid]="taskForm.controls.status.invalid && taskForm.controls.status.touched"
+          aria-describedby="task-status-error"
+        >
           <option value="TODO">To do</option>
           <option value="IN_PROGRESS">In progress</option>
           <option value="DONE">Done</option>
         </select>
+        <div id="task-status-error" class="field-error" aria-live="polite">
+          @if (taskForm.controls.status.hasError('server') && taskForm.controls.status.touched) {
+            <p>{{ taskForm.controls.status.getError('server') }}</p>
+          }
+        </div>
       </div>
 
       <div class="form-field">
         <label for="task-priority">Priority</label>
-        <select id="task-priority" formControlName="priority">
+        <select
+          id="task-priority"
+          formControlName="priority"
+          [attr.aria-invalid]="taskForm.controls.priority.invalid && taskForm.controls.priority.touched"
+          aria-describedby="task-priority-error"
+        >
           <option value="LOW">Low</option>
           <option value="MEDIUM">Medium</option>
           <option value="HIGH">High</option>
         </select>
+        <div id="task-priority-error" class="field-error" aria-live="polite">
+          @if (taskForm.controls.priority.hasError('server') && taskForm.controls.priority.touched) {
+            <p>{{ taskForm.controls.priority.getError('server') }}</p>
+          }
+        </div>
       </div>
     </div>
 
@@ -68,7 +103,14 @@
         id="task-due-date"
         type="datetime-local"
         formControlName="dueDate"
+        [attr.aria-invalid]="taskForm.controls.dueDate.invalid && taskForm.controls.dueDate.touched"
+        aria-describedby="task-due-date-error"
       />
+      <div id="task-due-date-error" class="field-error" aria-live="polite">
+        @if (taskForm.controls.dueDate.hasError('server') && taskForm.controls.dueDate.touched) {
+          <p>{{ taskForm.controls.dueDate.getError('server') }}</p>
+        }
+      </div>
     </div>
 
     @if (formError()) {
