@@ -1,0 +1,192 @@
+@graphqlUrl = http://localhost:8080/graphql
+@projectId = replace-with-project-id
+@taskId = replace-with-task-id
+
+### List tasks
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "query Tasks($projectId: ID!, $filters: TaskFilters, $sort: TaskSort) { tasks(projectId: $projectId, filters: $filters, sort: $sort) { id projectId title description labels status priority dueDate createdAt } }",
+  "variables": {
+    "projectId": "{{projectId}}",
+    "filters": {
+      "status": "TODO",
+      "priority": "HIGH",
+      "label": "urgent"
+    },
+    "sort": {
+      "field": "CREATED_AT",
+      "direction": "DESC"
+    }
+  }
+}
+
+### Count tasks by status
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "query TaskCountsByStatus($projectId: ID!) { taskCountsByStatus(projectId: $projectId) { status count } }",
+  "variables": {
+    "projectId": "{{projectId}}"
+  }
+}
+
+### Get a task
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "query Task($id: ID!) { task(id: $id) { id projectId title description labels status priority dueDate createdAt } }",
+  "variables": {
+    "id": "{{taskId}}"
+  }
+}
+
+### Get an unknown task
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "query Task($id: ID!) { task(id: $id) { id title } }",
+  "variables": {
+    "id": "ffffffff-ffff-ffff-ffff-ffffffffffff"
+  }
+}
+
+### Create a task
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation CreateTask($input: CreateTaskInput!) { createTask(input: $input) { id projectId title description labels status priority dueDate createdAt } }",
+  "variables": {
+    "input": {
+      "projectId": "{{projectId}}",
+      "title": "Implement GraphQL request examples",
+      "description": "Exercise every Task Service operation.",
+      "labels": ["documentation", "graphql"],
+      "status": "TODO",
+      "priority": "MEDIUM",
+      "dueDate": "2026-12-31T12:00:00Z"
+    }
+  }
+}
+
+### Create a task with a schema validation error
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation CreateTask($input: CreateTaskInput!) { createTask(input: $input) { id } }",
+  "variables": {
+    "input": {
+      "projectId": "{{projectId}}",
+      "description": "The required title is omitted.",
+      "status": "TODO",
+      "priority": "MEDIUM"
+    }
+  }
+}
+
+### Create a task with a field validation error
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation CreateTask($input: CreateTaskInput!) { createTask(input: $input) { id } }",
+  "variables": {
+    "input": {
+      "projectId": "{{projectId}}",
+      "title": "This title is intentionally longer than two hundred characters. This title is intentionally longer than two hundred characters. This title is intentionally longer than two hundred characters. This title is intentionally longer than two hundred characters.",
+      "status": "TODO",
+      "priority": "MEDIUM"
+    }
+  }
+}
+
+### Create a task for an unknown project
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation CreateTask($input: CreateTaskInput!) { createTask(input: $input) { id } }",
+  "variables": {
+    "input": {
+      "projectId": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "title": "Orphan task",
+      "status": "TODO",
+      "priority": "MEDIUM"
+    }
+  }
+}
+
+### Update a task
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation UpdateTask($id: ID!, $input: UpdateTaskInput!) { updateTask(id: $id, input: $input) { id projectId title description labels status priority dueDate createdAt } }",
+  "variables": {
+    "id": "{{taskId}}",
+    "input": {
+      "title": "Implement GraphQL request examples",
+      "description": "Updated from TaskService.http.",
+      "labels": ["documentation", "graphql", "tested"],
+      "status": "IN_PROGRESS",
+      "priority": "HIGH",
+      "dueDate": null
+    }
+  }
+}
+
+### Update a task with a field validation error
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation UpdateTask($id: ID!, $input: UpdateTaskInput!) { updateTask(id: $id, input: $input) { id } }",
+  "variables": {
+    "id": "{{taskId}}",
+    "input": {
+      "title": "This title is intentionally longer than two hundred characters. This title is intentionally longer than two hundred characters. This title is intentionally longer than two hundred characters. This title is intentionally longer than two hundred characters."
+    }
+  }
+}
+
+### Update an unknown task
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation UpdateTask($id: ID!, $input: UpdateTaskInput!) { updateTask(id: $id, input: $input) { id } }",
+  "variables": {
+    "id": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+    "input": {
+      "title": "Missing task"
+    }
+  }
+}
+
+### Delete a task
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation DeleteTask($id: ID!) { deleteTask(id: $id) }",
+  "variables": {
+    "id": "{{taskId}}"
+  }
+}
+
+### Delete an unknown task
+POST {{graphqlUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation DeleteTask($id: ID!) { deleteTask(id: $id) }",
+  "variables": {
+    "id": "ffffffff-ffff-ffff-ffff-ffffffffffff"
+  }
+}
