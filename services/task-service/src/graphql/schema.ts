@@ -99,10 +99,10 @@ export const typeDefs = parse(/* GraphQL */ `
     """The identifier of the project this task belongs to."""
     projectId: ID!
 
-    """The task's title."""
+    """The task's title, up to 200 characters."""
     title: String!
 
-    """The task's optional description."""
+    """The task's optional description, up to 1,000 characters."""
     description: String
 
     """Optional labels to store with the task."""
@@ -120,10 +120,10 @@ export const typeDefs = parse(/* GraphQL */ `
 
   """Fields that can be changed on an existing task."""
   input UpdateTaskInput {
-    """The replacement title for the task."""
+    """The replacement title for the task, up to 200 characters."""
     title: String
 
-    """The replacement description for the task; null clears it."""
+    """The replacement description for the task, up to 1,000 characters; null clears it."""
     description: String
 
     """Replacement labels for the task; an empty list clears them."""
