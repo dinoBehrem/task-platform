@@ -65,7 +65,7 @@ services:
         condition: service_started
     environment:
       MONGODB_URI: "mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/taskplatform?authSource=admin"
-      PROJECT_SERVICE_URL: "http://project-service:8080"
+      PROJECT_SERVICE_URL: "${PROJECT_SERVICE_URL}"
       PORT: "4000"
     ports:
       - "4000:4000"

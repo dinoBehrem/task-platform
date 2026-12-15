@@ -7,6 +7,8 @@ interface ProjectPage {
   totalCount?: number;
 }
 
+const PROJECT_SERVICE_TIMEOUT_MS = 5_000;
+
 export class ProjectServiceClient implements ProjectLookup {
   constructor(private readonly baseUrl = environment.projectServiceUrl) {}
 
@@ -15,7 +17,10 @@ export class ProjectServiceClient implements ProjectLookup {
       for (let page = 1; page <= 100; page += 1) {
         const response = await fetch(
           `${this.baseUrl}/api/projects?page=${page}&pageSize=100`,
-          { headers: { accept: 'application/json' } },
+          {
+            headers: { accept: 'application/json' },
+            signal: AbortSignal.timeout(PROJECT_SERVICE_TIMEOUT_MS),
+          },
         );
 
         if (!response.ok) {
