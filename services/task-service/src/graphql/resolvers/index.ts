@@ -114,10 +114,16 @@ export const resolvers = {
         return toGraphQLError(error);
       }
     },
-    deleteTask: (
+    deleteTask: async (
       _parent: unknown,
       { id }: { id: string },
       context: TaskContext,
-    ) => context.deleteTask.execute(id),
+    ) => {
+      try {
+        return await context.deleteTask.execute(id);
+      } catch (error) {
+        return toGraphQLError(error);
+      }
+    },
   },
 };

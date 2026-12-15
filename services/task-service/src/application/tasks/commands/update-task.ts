@@ -35,11 +35,22 @@ export class UpdateTaskCommand {
   async execute(id: string, input: UpdateTaskInput): Promise<Task | null> {
     const task = await this.repository.findById(id);
     if (!task) {
-      return null;
+      throw new ApplicationError(
+        `Task '${id}' was not found.`,
+        'NOT_FOUND',
+      );
     }
 
     this.validateInput(input);
+    this.applyUpdates(task, input);
 
+    return this.repository.update(task);
+  }
+
+  private applyUpdates(
+    task: Task,
+    input: ValidatedUpdateTaskInput,
+  ): void {
     if (input.title !== undefined) {
       task.title = input.title.trim();
     }
@@ -58,8 +69,6 @@ export class UpdateTaskCommand {
     if (input.dueDate !== undefined) {
       task.dueDate = input.dueDate;
     }
-
-    return this.repository.update(task);
   }
 
   private validateInput(
