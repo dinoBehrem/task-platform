@@ -48,6 +48,7 @@ export class MongoTaskRepository implements TaskRepository {
     limit = 51,
     after?: string,
   ): Promise<Task[]> {
+    const pageLimit = Math.min(Math.max(limit, 1), 11);
     const isDefaultSort = !sort
       || (sort.field === 'CREATED_AT' && sort.direction === 'DESC');
 
@@ -73,7 +74,7 @@ export class MongoTaskRepository implements TaskRepository {
         }
       }
 
-      return tasks.slice(startIndex, startIndex + limit);
+      return tasks.slice(startIndex, startIndex + pageLimit);
     }
 
     const query = {
@@ -105,7 +106,7 @@ export class MongoTaskRepository implements TaskRepository {
     const documents = await this.collection
       .find(pageQuery)
       .sort({ createdAt: -1, _id: -1 })
-      .limit(limit)
+      .limit(pageLimit)
       .toArray();
 
     return documents.map(this.toDomain);
