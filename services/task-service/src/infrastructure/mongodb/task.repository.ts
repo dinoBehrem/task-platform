@@ -8,7 +8,10 @@ import type {
 } from '../../application/tasks/task.repository.js';
 import type { TaskStatus } from '../../domain/tasks/task-status.js';
 import type { TaskDocument, TasksCollection } from './collections.js';
-import { decodeTaskCursor } from '../../application/tasks/task-cursor.js';
+import {
+  decodeTaskCursor,
+  type TaskCursorPayload,
+} from '../../application/tasks/task-cursor.js';
 
 export class MongoTaskRepository implements TaskRepository {
   private readonly collection: TasksCollection;
@@ -54,8 +57,20 @@ export class MongoTaskRepository implements TaskRepository {
 
       if (after) {
         const cursor = decodeTaskCursor(after);
+        if (cursor.sortField !== sort?.field || cursor.sortDirection !== sort?.direction) {
+          throw new Error('Task cursor does not match the requested sort.');
+        }
         const cursorIndex = tasks.findIndex((task) => task._id === cursor.id);
-        startIndex = cursorIndex >= 0 ? cursorIndex + 1 : 0;
+        if (cursorIndex >= 0) {
+          startIndex = cursorIndex + 1;
+        } else {
+          startIndex = tasks.findIndex((task) =>
+            this.isAfterCursor(task, cursor, sort!),
+          );
+          if (startIndex < 0) {
+            startIndex = tasks.length;
+          }
+        }
       }
 
       return tasks.slice(startIndex, startIndex + limit);
@@ -71,16 +86,18 @@ export class MongoTaskRepository implements TaskRepository {
     let pageQuery: Filter<TaskDocument> = query;
     if (after) {
       const cursor = decodeTaskCursor(after);
-      const cursorDate = new Date(cursor.sortValue);
+      if (
+        cursor.sortField !== 'CREATED_AT'
+        || cursor.sortDirection !== 'DESC'
+      ) {
+        throw new Error('Task cursor does not match the requested sort.');
+      }
+      const cursorDate = new Date(cursor.sortValue as string);
       pageQuery = {
         ...query,
-        $and: [
-          {
-            $or: [
-              { createdAt: { $lt: cursorDate } },
-              { createdAt: cursorDate, _id: { $lt: cursor.id } },
-            ],
-          },
+        $or: [
+          { createdAt: { $lt: cursorDate } },
+          { createdAt: cursorDate, _id: { $lt: cursor.id } },
         ],
       };
     }
@@ -92,6 +109,43 @@ export class MongoTaskRepository implements TaskRepository {
       .toArray();
 
     return documents.map(this.toDomain);
+  }
+
+  private isAfterCursor(
+    task: Task,
+    cursor: TaskCursorPayload,
+    sort: TaskSort,
+  ): boolean {
+    const direction = sort.direction === 'ASC' ? 1 : -1;
+    const priorityRank = { LOW: 0, MEDIUM: 1, HIGH: 2 };
+    const taskValue = sort.field === 'CREATED_AT'
+      ? task.createdAt.getTime()
+      : sort.field === 'DUE_DATE'
+        ? task.dueDate?.getTime() ?? null
+        : priorityRank[task.priority];
+    const cursorValue = sort.field === 'PRIORITY'
+      ? priorityRank[String(cursor.sortValue) as keyof typeof priorityRank]
+      : cursor.sortValue === null
+        ? null
+        : sort.field === 'CREATED_AT' || sort.field === 'DUE_DATE'
+          ? new Date(String(cursor.sortValue)).getTime()
+          : cursor.sortValue;
+
+    if (taskValue === null && cursorValue === null) {
+      return direction === 1 ? task._id > cursor.id : task._id < cursor.id;
+    }
+    if (taskValue === null) {
+      return true;
+    }
+    if (cursorValue === null) {
+      return false;
+    }
+
+    const comparison = Number(taskValue) - Number(cursorValue);
+    if (comparison !== 0) {
+      return comparison * direction > 0;
+    }
+    return direction === 1 ? task._id > cursor.id : task._id < cursor.id;
   }
 
   countByStatusForProject(projectId: string): Promise<TaskStatusCount[]> {

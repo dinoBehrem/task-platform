@@ -37,6 +37,12 @@ export class GetTasksQuery {
     const hasNextPage = tasks.length > pageSize;
     const nodes = tasks.slice(0, pageSize);
     const lastTask = nodes.at(-1);
+    const effectiveSort = sort ?? { field: 'CREATED_AT', direction: 'DESC' } as const;
+    const sortValue = effectiveSort.field === 'CREATED_AT'
+      ? lastTask?.createdAt.toISOString() ?? null
+      : effectiveSort.field === 'DUE_DATE'
+        ? lastTask?.dueDate?.toISOString() ?? null
+        : lastTask?.priority ?? null;
 
     return {
       nodes,
@@ -44,9 +50,9 @@ export class GetTasksQuery {
         hasNextPage,
         endCursor: lastTask
           ? encodeTaskCursor({
-              sortField: 'CREATED_AT',
-              sortDirection: 'DESC',
-              sortValue: lastTask.createdAt.toISOString(),
+              sortField: effectiveSort.field,
+              sortDirection: effectiveSort.direction,
+              sortValue,
               id: lastTask._id,
             })
           : null,

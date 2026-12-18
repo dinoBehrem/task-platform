@@ -83,3 +83,21 @@ test('task page size is capped at 50', async () => {
 
   assert.equal(requestedLimit, 51);
 });
+
+test('cursor carries the sort value and task id for stable tie-breaking', async () => {
+  const repository = {
+    findPageByProject: async () => [tasks[0]],
+  } as unknown as TaskRepository;
+
+  const connection = await new GetTasksQuery(repository).execute('project-1', 1);
+  const cursor = connection.pageInfo.endCursor;
+
+  assert.ok(cursor);
+  assert.match(cursor, /^[A-Za-z0-9+/]+={0,2}$/);
+  assert.deepEqual(decodeTaskCursor(cursor), {
+    sortField: 'CREATED_AT',
+    sortDirection: 'DESC',
+    sortValue: tasks[0].createdAt.toISOString(),
+    id: tasks[0]._id,
+  });
+});
