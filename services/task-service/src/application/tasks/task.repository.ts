@@ -27,6 +27,13 @@ export interface TaskRepository {
     filters?: TaskFilters,
     sort?: TaskSort,
   ): Promise<Task[]>;
+  findPageByProject(
+    projectId: string,
+    filters: TaskFilters | undefined,
+    sort: TaskSort | undefined,
+    limit: number,
+    after?: string,
+  ): Promise<Task[]>;
   countByStatusForProject(projectId: string): Promise<TaskStatusCount[]>;
   findById(id: string): Promise<Task | null>;
   create(task: Task): Promise<Task>;

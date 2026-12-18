@@ -11,7 +11,21 @@ import {
 } from '../../domain/models/task.model';
 
 interface TasksData {
-  tasks: Task[];
+  tasks: {
+    nodes: Task[];
+    pageInfo: {
+      hasNextPage: boolean;
+      endCursor: string | null;
+    };
+  };
+}
+
+export interface TaskPage {
+  nodes: Task[];
+  pageInfo: {
+    hasNextPage: boolean;
+    endCursor: string | null;
+  };
 }
 
 interface CreateTaskData {
@@ -43,11 +57,19 @@ const TASK_FIELDS = gql`
 const GET_TASKS = gql`
   query GetTasks(
     $projectId: ID!
+    $first: Int!
+    $after: String
     $filters: TaskFilters
     $sort: TaskSort
   ) {
-    tasks(projectId: $projectId, filters: $filters, sort: $sort) {
-      ...TaskFields
+    tasks(projectId: $projectId, first: $first, after: $after, filters: $filters, sort: $sort) {
+      nodes {
+        ...TaskFields
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
     }
   }
   ${TASK_FIELDS}
@@ -86,14 +108,28 @@ export class TasksApiService {
     filters?: TaskFilters,
     sort?: TaskSort,
   ): Observable<Task[]> {
+    return this.getTasksPage(projectId, filters, sort).pipe(
+      map(page => page.nodes)
+    );
+  }
+
+  getTasksPage(
+    projectId: string,
+    filters?: TaskFilters,
+    sort?: TaskSort,
+    first = 20,
+    after?: string,
+  ): Observable<TaskPage> {
     return this.apollo
       .query<TasksData, {
         projectId: string;
+        first: number;
+        after?: string;
         filters?: TaskFilters;
         sort?: TaskSort;
       }>({
         query: GET_TASKS,
-        variables: { projectId, filters, sort },
+        variables: { projectId, first, after, filters, sort },
         fetchPolicy: 'network-only'
       })
       .pipe(map(result => {

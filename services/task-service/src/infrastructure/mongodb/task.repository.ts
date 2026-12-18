@@ -1,4 +1,4 @@
-import type { Db } from 'mongodb';
+import type { Db, Filter } from 'mongodb';
 import type { Task } from '../../domain/tasks/task.js';
 import type {
   TaskFilters,
@@ -8,6 +8,7 @@ import type {
 } from '../../application/tasks/task.repository.js';
 import type { TaskStatus } from '../../domain/tasks/task-status.js';
 import type { TaskDocument, TasksCollection } from './collections.js';
+import { decodeTaskCursor } from '../../application/tasks/task-cursor.js';
 
 export class MongoTaskRepository implements TaskRepository {
   private readonly collection: TasksCollection;
@@ -35,6 +36,62 @@ export class MongoTaskRepository implements TaskRepository {
     }
 
     return tasks;
+  }
+
+  async findPageByProject(
+    projectId: string,
+    filters?: TaskFilters,
+    sort?: TaskSort,
+    limit = 51,
+    after?: string,
+  ): Promise<Task[]> {
+    const isDefaultSort = !sort
+      || (sort.field === 'CREATED_AT' && sort.direction === 'DESC');
+
+    if (!isDefaultSort) {
+      const tasks = await this.findByProject(projectId, filters, sort);
+      let startIndex = 0;
+
+      if (after) {
+        const cursor = decodeTaskCursor(after);
+        const cursorIndex = tasks.findIndex((task) => task._id === cursor.id);
+        startIndex = cursorIndex >= 0 ? cursorIndex + 1 : 0;
+      }
+
+      return tasks.slice(startIndex, startIndex + limit);
+    }
+
+    const query = {
+      projectId,
+      ...(filters?.status ? { status: filters.status } : {}),
+      ...(filters?.priority ? { priority: filters.priority } : {}),
+      ...(filters?.label ? { labels: filters.label } : {}),
+    };
+
+    let pageQuery: Filter<TaskDocument> = query;
+    if (after) {
+      const cursor = decodeTaskCursor(after);
+      const cursorDate = new Date(cursor.sortValue);
+      pageQuery = {
+        ...query,
+        $and: [
+          {
+            $or: [
+              { createdAt: { $lt: cursorDate } },
+              { createdAt: cursorDate, _id: { $lt: cursor.id } },
+            ],
+          },
+        ],
+      };
+    }
+
+    const documents = await this.collection
+      .find(pageQuery)
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(limit)
+      .toArray();
+
+    return documents.map(this.toDomain);
   }
 
   countByStatusForProject(projectId: string): Promise<TaskStatusCount[]> {

@@ -66,19 +66,35 @@ export const resolvers = {
     id: (task: Task) => task._id,
   },
   Query: {
-    tasks: (
+    tasks: async (
       _parent: unknown,
       {
         projectId,
+        first,
+        after,
         filters,
         sort,
       }: {
         projectId: string;
+        first: number;
+        after?: string;
         filters?: TaskFilters;
         sort?: TaskSort;
       },
       context: TaskContext,
-    ) => context.getTasks.execute(projectId, filters, sort),
+    ) => {
+      try {
+        return await context.getTasks.execute(
+          projectId,
+          first,
+          after,
+          filters,
+          sort,
+        );
+      } catch (error) {
+        return toGraphQLError(error);
+      }
+    },
     taskCountsByStatus: (
       _parent: unknown,
       { projectId }: { projectId: string },

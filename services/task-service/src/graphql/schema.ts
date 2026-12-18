@@ -39,6 +39,18 @@ export const typeDefs = parse(/* GraphQL */ `
     count: Int!
   }
 
+  """A page of tasks and information needed to request the next page."""
+  type TaskConnection {
+    nodes: [Task!]!
+    pageInfo: PageInfo!
+  }
+
+  """Information about the current page in a connection."""
+  type PageInfo {
+    hasNextPage: Boolean!
+    endCursor: String
+  }
+
   """The lifecycle status of a task."""
   enum TaskStatus {
     """The task has not been started."""
@@ -144,9 +156,11 @@ export const typeDefs = parse(/* GraphQL */ `
     """Returns the tasks belonging to a project."""
     tasks(
       projectId: ID!,
+      first: Int!,
+      after: String,
       filters: TaskFilters,
       sort: TaskSort
-    ): [Task!]!
+    ): TaskConnection!
 
     """Returns the number of tasks in a project for each status."""
     taskCountsByStatus(projectId: ID!): [TaskStatusCount!]!

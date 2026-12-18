@@ -63,6 +63,9 @@ export class ProjectTasksComponent implements OnInit {
     { key: 'createdAtText', label: 'Created' }
   ];
   readonly loading = signal(true);
+  readonly loadingMore = signal(false);
+  readonly hasNextPage = signal(false);
+  private readonly endCursor = signal<string | null>(null);
   readonly submitting = signal(false);
   readonly error = signal<string | null>(null);
   readonly formError = signal<string | null>(null);
@@ -97,7 +100,7 @@ export class ProjectTasksComponent implements OnInit {
     this.error.set(null);
 
     const filters = this.filterForm.getRawValue();
-    this.tasksApi.getTasks(
+    this.tasksApi.getTasksPage(
       this.projectId,
       {
         ...(filters.status ? { status: filters.status } : {}),
@@ -109,13 +112,50 @@ export class ProjectTasksComponent implements OnInit {
         direction: filters.sortDirection
       }
     ).subscribe({
-      next: tasks => {
-        this.tasks.set(tasks);
+      next: page => {
+        this.tasks.set(page.nodes);
+        this.hasNextPage.set(page.pageInfo.hasNextPage);
+        this.endCursor.set(page.pageInfo.endCursor);
         this.loading.set(false);
       },
       error: () => {
         this.error.set('Could not load tasks.');
         this.loading.set(false);
+      }
+    });
+  }
+
+  loadMore(): void {
+    const cursor = this.endCursor();
+    if (!cursor || this.loadingMore()) {
+      return;
+    }
+
+    const filters = this.filterForm.getRawValue();
+    this.loadingMore.set(true);
+    this.tasksApi.getTasksPage(
+      this.projectId,
+      {
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.priority ? { priority: filters.priority } : {}),
+        ...(filters.label.trim() ? { label: filters.label.trim() } : {})
+      },
+      {
+        field: filters.sortField,
+        direction: filters.sortDirection
+      },
+      20,
+      cursor
+    ).subscribe({
+      next: page => {
+        this.tasks.update(tasks => [...tasks, ...page.nodes]);
+        this.hasNextPage.set(page.pageInfo.hasNextPage);
+        this.endCursor.set(page.pageInfo.endCursor);
+        this.loadingMore.set(false);
+      },
+      error: () => {
+        this.error.set('Could not load more tasks.');
+        this.loadingMore.set(false);
       }
     });
   }
