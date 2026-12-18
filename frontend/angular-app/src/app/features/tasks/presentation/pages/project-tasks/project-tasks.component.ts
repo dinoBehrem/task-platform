@@ -18,6 +18,16 @@ type TaskTableRow = Task & {
   createdAtText: string;
 };
 
+interface GraphQLFieldError {
+  message: string;
+  extensions?: Record<string, unknown>;
+}
+
+interface GraphQLResponseError {
+  message: string;
+  errors: readonly GraphQLFieldError[];
+}
+
 @Component({
   selector: 'app-project-tasks',
   standalone: true,
@@ -58,7 +68,7 @@ export class ProjectTasksComponent implements OnInit {
   readonly formError = signal<string | null>(null);
   readonly taskForm = this.formBuilder.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
-    description: [''],
+    description: ['', Validators.maxLength(1_000)],
     labels: [''],
     status: 'TODO' as TaskStatus,
     priority: 'MEDIUM' as TaskPriority,
@@ -112,6 +122,7 @@ export class ProjectTasksComponent implements OnInit {
 
   createTask(): void {
     this.formError.set(null);
+    this.clearServerErrors();
     if (this.taskForm.invalid) {
       this.taskForm.markAllAsTouched();
       return;
@@ -145,10 +156,62 @@ export class ProjectTasksComponent implements OnInit {
         });
         this.submitting.set(false);
       },
-      error: () => {
-        this.formError.set('Could not create task.');
+      error: (error: unknown) => {
+        this.applyServerErrors(error);
         this.submitting.set(false);
       }
     });
+  }
+
+  private applyServerErrors(error: unknown): void {
+    if (!this.isGraphQLResponseError(error)) {
+      this.formError.set('Could not create task.');
+      return;
+    }
+
+    const fieldErrors = error.errors.flatMap(graphQLError => {
+      const field = graphQLError.extensions?.['field'];
+      return typeof field === 'string'
+        && Object.prototype.hasOwnProperty.call(this.taskForm.controls, field)
+        ? [{ field, message: graphQLError.message }]
+        : [];
+    });
+
+    if (fieldErrors.length === 0) {
+      this.formError.set(error.message || 'Could not create task.');
+      return;
+    }
+
+    for (const fieldError of fieldErrors) {
+      const field = fieldError.field as keyof typeof this.taskForm.controls;
+      const control = this.taskForm.controls[field];
+      control.setErrors({
+        ...control.errors,
+        server: fieldError.message
+      });
+      control.markAsTouched();
+    }
+  }
+
+  private clearServerErrors(): void {
+    for (const control of Object.values(this.taskForm.controls)) {
+      if (!control.hasError('server')) {
+        continue;
+      }
+
+      const errors = { ...control.errors };
+      delete errors['server'];
+      control.setErrors(Object.keys(errors).length > 0 ? errors : null);
+    }
+  }
+
+  private isGraphQLResponseError(error: unknown): error is GraphQLResponseError {
+    if (!error || typeof error !== 'object') {
+      return false;
+    }
+
+    const candidate = error as Partial<GraphQLResponseError>;
+    return typeof candidate.message === 'string'
+      && Array.isArray(candidate.errors);
   }
 }

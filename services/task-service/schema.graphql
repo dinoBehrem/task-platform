@@ -54,7 +54,9 @@ input TaskSort {
 
 input CreateTaskInput {
   projectId: ID!
+  """The task's title, up to 200 characters."""
   title: String!
+  """The task's optional description, up to 1,000 characters."""
   description: String
   labels: [String!]
   status: TaskStatus!
@@ -63,7 +65,9 @@ input CreateTaskInput {
 }
 
 input UpdateTaskInput {
+  """The replacement title for the task, up to 200 characters."""
   title: String
+  """The replacement description for the task, up to 1,000 characters; null clears it."""
   description: String
   labels: [String!]
   status: TaskStatus

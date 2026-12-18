@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Task } from '../../../domain/models/task.model';
 import { TasksApiService } from '../../../infrastructure/api/tasks-api.service';
 import { ProjectTasksComponent } from './project-tasks.component';
@@ -123,5 +123,59 @@ describe('ProjectTasksComponent', () => {
       dueDate: '2026-12-20T12:00'
     });
     expect(fixture.nativeElement.textContent).toContain('Implement task page');
+  });
+
+  it('shows field errors returned by the task service', () => {
+    const tasksApi = {
+      getTasks: jasmine.createSpy().and.returnValue(of([])),
+      createTask: jasmine.createSpy().and.returnValue(throwError(() => ({
+        message: 'Task validation failed.',
+        errors: [
+          {
+            message: 'Task title must be 200 characters or fewer.',
+            extensions: { code: 'BAD_USER_INPUT', field: 'title' }
+          },
+          {
+            message: 'Task description must be 1,000 characters or fewer.',
+            extensions: { code: 'BAD_USER_INPUT', field: 'description' }
+          }
+        ]
+      })))
+    };
+
+    TestBed.configureTestingModule({
+      imports: [ProjectTasksComponent],
+      providers: [
+        { provide: TasksApiService, useValue: tasksApi },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: { get: () => 'project-1' } } }
+        }
+      ]
+    });
+
+    const fixture = TestBed.createComponent(ProjectTasksComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.taskForm.setValue({
+      title: 'A task',
+      description: 'A description',
+      labels: '',
+      status: 'TODO',
+      priority: 'MEDIUM',
+      dueDate: ''
+    });
+
+    component.createTask();
+    fixture.detectChanges();
+
+    expect(component.taskForm.controls.title.getError('server'))
+      .toBe('Task title must be 200 characters or fewer.');
+    expect(component.taskForm.controls.description.getError('server'))
+      .toBe('Task description must be 1,000 characters or fewer.');
+    expect(fixture.nativeElement.textContent)
+      .toContain('Task title must be 200 characters or fewer.');
+    expect(fixture.nativeElement.textContent)
+      .toContain('Task description must be 1,000 characters or fewer.');
   });
 });

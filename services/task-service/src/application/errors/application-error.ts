@@ -7,6 +7,7 @@ export class ApplicationError extends Error {
   constructor(
     message: string,
     readonly code: ApplicationErrorCode,
+    readonly field?: string,
   ) {
     super(message);
     this.name = 'ApplicationError';

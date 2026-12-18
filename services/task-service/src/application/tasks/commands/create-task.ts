@@ -29,25 +29,7 @@ export class CreateTaskCommand {
   ) {}
 
   async execute(input: CreateTaskInput): Promise<Task> {
-    if (!input.projectId.trim()) {
-      throw new ApplicationError('Project ID is required.', 'BAD_USER_INPUT');
-    }
-    if (!input.title.trim()) {
-      throw new ApplicationError('Task title is required.', 'BAD_USER_INPUT');
-    }
-    if (!isTaskStatus(input.status)) {
-      throw new ApplicationError('Invalid task status.', 'BAD_USER_INPUT');
-    }
-    if (!isTaskPriority(input.priority)) {
-      throw new ApplicationError('Invalid task priority.', 'BAD_USER_INPUT');
-    }
-    if (
-      input.dueDate !== undefined
-      && input.dueDate !== null
-      && (!(input.dueDate instanceof Date) || Number.isNaN(input.dueDate.getTime()))
-    ) {
-      throw new ApplicationError('Invalid task due date.', 'BAD_USER_INPUT');
-    }
+    this.validateInput(input);
     const labels = normalizeTaskLabels(input.labels ?? []);
 
     if (!await this.projects.exists(input.projectId)) {
@@ -68,5 +50,47 @@ export class CreateTaskCommand {
       dueDate: input.dueDate ?? null,
       createdAt: new Date(),
     });
+  }
+
+  private validateInput(input: CreateTaskInput): void {
+    if (!input.projectId.trim()) {
+      throw new ApplicationError(
+        'Project ID is required.',
+        'BAD_USER_INPUT',
+        'projectId',
+      );
+    }
+    if (!input.title.trim()) {
+      throw new ApplicationError(
+        'Task title is required.',
+        'BAD_USER_INPUT',
+        'title',
+      );
+    }
+    if (!isTaskStatus(input.status)) {
+      throw new ApplicationError(
+        'Invalid task status.',
+        'BAD_USER_INPUT',
+        'status',
+      );
+    }
+    if (!isTaskPriority(input.priority)) {
+      throw new ApplicationError(
+        'Invalid task priority.',
+        'BAD_USER_INPUT',
+        'priority',
+      );
+    }
+    if (
+      input.dueDate !== undefined
+      && input.dueDate !== null
+      && (!(input.dueDate instanceof Date) || Number.isNaN(input.dueDate.getTime()))
+    ) {
+      throw new ApplicationError(
+        'Invalid task due date.',
+        'BAD_USER_INPUT',
+        'dueDate',
+      );
+    }
   }
 }
