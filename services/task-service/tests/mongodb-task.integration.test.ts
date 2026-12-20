@@ -7,6 +7,7 @@ import { resolvers } from '../src/graphql/resolvers/index.js';
 import { typeDefs } from '../src/graphql/schema.js';
 import { ensureTasksCollection } from '../src/infrastructure/mongodb/collections.js';
 import { MongoTaskRepository } from '../src/infrastructure/mongodb/task.repository.js';
+import { createProjectLookupStub } from './stubs/project-lookup.stub.js';
 
 let container: StartedMongoDBContainer;
 let mongoClient: MongoClient;
@@ -36,9 +37,10 @@ afterAll(async () => {
 
 test('createTask persists a task that tasks returns', async () => {
   const repository = new MongoTaskRepository(mongoClient.db('task_service_test'));
-  const context = createTaskContext(repository, {
-    exists: async () => true,
-  });
+  const context = createTaskContext(
+    repository,
+    createProjectLookupStub(['project-1']),
+  );
 
   const createResponse = await server.executeOperation(
     {
