@@ -18,6 +18,16 @@ type TaskStatusCount {
   count: Int!
 }
 
+type TaskConnection {
+  nodes: [Task!]!
+  pageInfo: PageInfo!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
 enum TaskStatus {
   TODO
   IN_PROGRESS
@@ -76,7 +86,7 @@ input UpdateTaskInput {
 }
 
 type Query {
-  tasks(projectId: ID!, filters: TaskFilters, sort: TaskSort): [Task!]!
+  tasks(projectId: ID!, first: Int!, after: String, filters: TaskFilters, sort: TaskSort): TaskConnection!
   taskCountsByStatus(projectId: ID!): [TaskStatusCount!]!
   task(id: ID!): Task
 }

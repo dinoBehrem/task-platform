@@ -183,5 +183,10 @@
       [loading]="loading()"
       emptyMessage="No tasks found for this project."
     />
+    @if (hasNextPage()) {
+      <button type="button" (click)="loadMore()" [disabled]="loadingMore()">
+        {{ loadingMore() ? 'Loading...' : 'Load more' }}
+      </button>
+    }
   }
 </section>

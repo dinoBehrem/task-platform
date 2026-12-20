@@ -7,9 +7,11 @@ POST {{graphqlUrl}}
 Content-Type: application/json
 
 {
-  "query": "query Tasks($projectId: ID!, $filters: TaskFilters, $sort: TaskSort) { tasks(projectId: $projectId, filters: $filters, sort: $sort) { id projectId title description labels status priority dueDate createdAt } }",
+  "query": "query Tasks($projectId: ID!, $first: Int!, $after: String, $filters: TaskFilters, $sort: TaskSort) { tasks(projectId: $projectId, first: $first, after: $after, filters: $filters, sort: $sort) { nodes { id projectId title description labels status priority dueDate createdAt } pageInfo { hasNextPage endCursor } } }",
   "variables": {
     "projectId": "{{projectId}}",
+    "first": 20,
+    "after": null,
     "filters": {
       "status": "TODO",
       "priority": "HIGH",
