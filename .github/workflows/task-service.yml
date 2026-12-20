@@ -95,6 +95,14 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         run: npm run build
 
+      - name: Unit tests
+        if: steps.changes.outputs.run == 'true'
+        run: npm run test:unit
+
+      - name: Integration tests
+        if: steps.changes.outputs.run == 'true'
+        run: npm run test:integration
+
       - name: Build Docker image
         if: steps.changes.outputs.run == 'true'
         working-directory: ${{ github.workspace }}

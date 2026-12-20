@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
+import { afterAll, beforeAll, expect, test } from 'vitest';
 import { ApolloServer } from '@apollo/server';
 import { ApplicationError } from '../src/application/errors/application-error.js';
 import { DeleteTaskCommand } from '../src/application/tasks/commands/delete-task.js';
@@ -23,7 +22,7 @@ const context = {
 
 let server: ApolloServer<TaskContext>;
 
-before(async () => {
+beforeAll(async () => {
   server = new ApolloServer<TaskContext>({
     typeDefs,
     resolvers,
@@ -31,7 +30,7 @@ before(async () => {
   await server.start();
 });
 
-after(async () => {
+afterAll(async () => {
   await server.stop();
 });
 
@@ -50,13 +49,13 @@ test('task(id) returns null for an unknown task', async () => {
     { contextValue: context },
   );
 
-  assert.equal(response.body.kind, 'single');
+  expect(response.body.kind).toBe('single');
   if (response.body.kind !== 'single') {
     return;
   }
 
-  assert.equal(response.body.singleResult.data?.task, null);
-  assert.equal(response.body.singleResult.errors, undefined);
+  expect(response.body.singleResult.data?.task).toBeNull();
+  expect(response.body.singleResult.errors).toBeUndefined();
 });
 
 for (const operation of [
@@ -88,14 +87,14 @@ for (const operation of [
       { contextValue: context },
     );
 
-    assert.equal(response.body.kind, 'single');
+    expect(response.body.kind).toBe('single');
     if (response.body.kind !== 'single') {
       return;
     }
 
     const error = response.body.singleResult.errors?.[0];
-    assert.equal(error?.extensions.code, 'NOT_FOUND');
-    assert.equal(error?.extensions.field, undefined);
+    expect(error?.extensions.code).toBe('NOT_FOUND');
+    expect(error?.extensions.field).toBeUndefined();
   });
 }
 
@@ -103,20 +102,17 @@ test('update and delete commands throw ApplicationError for unknown tasks', asyn
   const update = new UpdateTaskCommand(repository);
   const remove = new DeleteTaskCommand(repository);
 
-  await assert.rejects(
+  for (const operation of [
     update.execute('missing-task', { title: 'Updated' }),
-    (error: unknown) => (
-      error instanceof ApplicationError
-      && error.code === 'NOT_FOUND'
-      && error.field === undefined
-    ),
-  );
-  await assert.rejects(
     remove.execute('missing-task'),
-    (error: unknown) => (
-      error instanceof ApplicationError
-      && error.code === 'NOT_FOUND'
-      && error.field === undefined
-    ),
-  );
+  ]) {
+    try {
+      await operation;
+      throw new Error('Expected operation to reject.');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApplicationError);
+      expect((error as ApplicationError).code).toBe('NOT_FOUND');
+      expect((error as ApplicationError).field).toBeUndefined();
+    }
+  }
 });

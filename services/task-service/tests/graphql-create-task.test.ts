@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { after, before, test } from 'node:test';
+import { afterAll, beforeAll, expect, test } from 'vitest';
 import { ApolloServer } from '@apollo/server';
 import { typeDefs } from '../src/graphql/schema.js';
 import { resolvers } from '../src/graphql/resolvers/index.js';
@@ -14,7 +13,7 @@ const baseInput = {
 
 let server: ApolloServer<TaskContext>;
 
-before(async () => {
+beforeAll(async () => {
   server = new ApolloServer<TaskContext>({
     typeDefs,
     resolvers,
@@ -22,7 +21,7 @@ before(async () => {
   await server.start();
 });
 
-after(async () => {
+afterAll(async () => {
   await server.stop();
 });
 
@@ -56,14 +55,14 @@ test('returns BAD_USER_INPUT with the field for an overlong title', async () => 
     { contextValue: context },
   );
 
-  assert.equal(commandWasCalled, false);
-  assert.equal(response.body.kind, 'single');
+  expect(commandWasCalled).toBe(false);
+  expect(response.body.kind).toBe('single');
   if (response.body.kind !== 'single') {
     return;
   }
 
-  assert.equal(response.body.singleResult.errors?.[0]?.extensions.code, 'BAD_USER_INPUT');
-  assert.equal(response.body.singleResult.errors?.[0]?.extensions.field, 'title');
+  expect(response.body.singleResult.errors?.[0]?.extensions.code).toBe('BAD_USER_INPUT');
+  expect(response.body.singleResult.errors?.[0]?.extensions.field).toBe('title');
 });
 
 test('returns BAD_USER_INPUT with the field for an overlong description', async () => {
@@ -94,12 +93,12 @@ test('returns BAD_USER_INPUT with the field for an overlong description', async 
     { contextValue: context },
   );
 
-  assert.equal(response.body.kind, 'single');
+  expect(response.body.kind).toBe('single');
   if (response.body.kind !== 'single') {
     return;
   }
 
-  assert.equal(response.body.singleResult.errors?.[0]?.extensions.code, 'BAD_USER_INPUT');
-  assert.equal(response.body.singleResult.errors?.[0]?.extensions.field, 'description');
+  expect(response.body.singleResult.errors?.[0]?.extensions.code).toBe('BAD_USER_INPUT');
+  expect(response.body.singleResult.errors?.[0]?.extensions.field).toBe('description');
 });
 
