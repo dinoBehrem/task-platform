@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "node --env-file=../../infrastructure/.env --import tsx --watch src/index.ts",
     "test": "vitest run",
+    "test:unit": "vitest run --exclude tests/mongodb-task.integration.test.ts",
+    "test:integration": "vitest run tests/mongodb-task.integration.test.ts",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
