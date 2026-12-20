@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { GetTasksQuery } from '../src/application/tasks/queries/get-tasks.js';
 import type { TaskRepository } from '../src/application/tasks/task.repository.js';
 import type { Task } from '../src/domain/tasks/task.js';
@@ -58,11 +57,11 @@ test('task connection requests first + 1 and reports the next page', async () =>
 
   const connection = await query.execute('project-1', 2);
 
-  assert.equal(requestedLimit, 3);
-  assert.deepEqual(connection.nodes.map((task) => task._id), ['task-1', 'task-2']);
-  assert.equal(connection.pageInfo.hasNextPage, true);
-  assert.ok(connection.pageInfo.endCursor);
-  assert.equal(decodeTaskCursor(connection.pageInfo.endCursor!).id, 'task-2');
+  expect(requestedLimit).toBe(3);
+  expect(connection.nodes.map((task) => task._id)).toEqual(['task-1', 'task-2']);
+  expect(connection.pageInfo.hasNextPage).toBe(true);
+  expect(connection.pageInfo.endCursor).toBeTruthy();
+  expect(decodeTaskCursor(connection.pageInfo.endCursor!).id).toBe('task-2');
 });
 
 test('task page size is capped at 50', async () => {
@@ -81,7 +80,7 @@ test('task page size is capped at 50', async () => {
 
   await new GetTasksQuery(repository).execute('project-1', 500);
 
-  assert.equal(requestedLimit, 51);
+  expect(requestedLimit).toBe(51);
 });
 
 test('cursor carries the sort value and task id for stable tie-breaking', async () => {
@@ -92,9 +91,9 @@ test('cursor carries the sort value and task id for stable tie-breaking', async 
   const connection = await new GetTasksQuery(repository).execute('project-1', 1);
   const cursor = connection.pageInfo.endCursor;
 
-  assert.ok(cursor);
-  assert.match(cursor, /^[A-Za-z0-9+/]+={0,2}$/);
-  assert.deepEqual(decodeTaskCursor(cursor), {
+  expect(cursor).toBeTruthy();
+  expect(cursor).toMatch(/^[A-Za-z0-9+/]+={0,2}$/);
+  expect(decodeTaskCursor(cursor)).toEqual({
     sortField: 'CREATED_AT',
     sortDirection: 'DESC',
     sortValue: tasks[0].createdAt.toISOString(),
