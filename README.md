@@ -80,6 +80,22 @@
 
  The API listens on http://localhost:8081. The container applies pending database migrations at startup. To run a specific published commit instead, use its `sha-<commit-sha>` tag in both commands.
 
+ ### Run the published Task Service image
+
+ After the Task Service CI workflow succeeds for a push to the default branch, the CD workflow publishes `latest` and `sha-<commit-sha>` tags to Docker Hub. Replace `YOUR_DOCKERHUB_USERNAME` below with the Docker Hub username configured in GitHub Actions. If the image is private, run `docker login` first.
+
+ The service needs reachable MongoDB and Project Service instances. Replace `YOUR_MONGODB_HOST`, `YOUR_MONGODB_USERNAME`, `YOUR_MONGODB_PASSWORD`, and `YOUR_PROJECT_SERVICE_URL` with values appropriate for your environment:
+
+ ```bash
+ docker pull YOUR_DOCKERHUB_USERNAME/task-service:latest
+ docker run --rm --name task-service -p 4000:4000 \
+   -e "MONGODB_URI=mongodb://YOUR_MONGODB_USERNAME:YOUR_MONGODB_PASSWORD@YOUR_MONGODB_HOST:27017/taskplatform?authSource=admin" \
+   -e "PROJECT_SERVICE_URL=YOUR_PROJECT_SERVICE_URL" \
+   YOUR_DOCKERHUB_USERNAME/task-service:latest
+ ```
+
+ The GraphQL endpoint is available at http://localhost:4000/graphql and the health endpoint at http://localhost:4000/health. To run a specific published commit instead, use its `sha-<commit-sha>` tag in both commands.
+
  ### Everyday commands
  
  Run these from `infrastructure/`:
